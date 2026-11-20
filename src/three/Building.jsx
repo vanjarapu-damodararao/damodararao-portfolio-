@@ -72,12 +72,21 @@ export default function Building({ input, labelRefs, reduced }) {
       }
     });
 
-    // JavaScript layer: the toggle switches on and off
-    const knob = model.parts[2].userData.knob;
-    if (knob) {
-      const on = reduced || Math.sin(t * 1.4) > 0;
-      knob.position.x += ((on ? 1.93 : 1.27) - knob.position.x) * 0.15;
-    }
+    // Requests travel between the database (bottom) and the interface (top)
+    const y0 = model.floors[0].position.y + 0.25;
+    const y1 = model.floors[3].position.y + 0.25;
+    const showPackets = model.floors[3].userData.drop < 0.05 && flat < 0.95;
+    model.shaft.visible = showPackets;
+    model.shaft.position.y = y0;
+    model.shaft.scale.y = Math.max(0.001, y1 - y0);
+    model.packets.forEach((p) => {
+      p.visible = showPackets;
+      const u = reduced ? p.userData.phase : (t * 0.18 + p.userData.phase) % 1;
+      const k = u < 0.5 ? u * 2 : 2 - u * 2; // up, then back down (request → response)
+      const e = k * k * (3 - 2 * k);
+      p.position.y = y0 + (y1 - y0) * e;
+      p.scale.setScalar(Math.max(0.001, 1 - flat));
+    });
 
     const top = live > 0.01 ? model.floors[4].position.y : model.floors[3].position.y + 0.6;
     model.dimLine.scale.y = top + 0.5;

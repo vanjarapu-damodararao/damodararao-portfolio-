@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { Stamp, SmartLink } from './Placeholder';
 import MockPage from './MockPage';
+import ProductSheet from './ProductSheet';
 
 /*
   ProjectCard picks a presentation based on project.layout:
-  'elevation' | 'cut' | 'motion'. ('list' rows live in Projects.jsx.)
+  'product' | 'elevation' | 'cut' | 'motion'. ('list' rows live in Projects.jsx.)
   You normally never edit this file; edit src/data/projects.js instead.
 */
 
@@ -113,6 +114,7 @@ function Motion({ p, num }) {
 
 export default function ProjectCard({ project, index }) {
   const num = String(index + 1).padStart(2, '0');
+  if (project.layout === 'product') return <ProductSheet project={project} index={index} />;
   if (project.layout === 'cut') return <Cut p={project} num={num} />;
   if (project.layout === 'motion') return <Motion p={project} num={num} />;
   return <Elevation p={project} num={num} />;

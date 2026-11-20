@@ -3,7 +3,7 @@ import { Canvas, useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 
 /**
- * Experiment 01: a wireframe of the hero building on the blueprint sheet.
+ * Experiment 01: a wireframe of the hero's four-layer application stack.
  * Drag (or swipe) to spin it; it keeps its momentum and slows down.
  */
 function Wire({ spin, reduced }) {

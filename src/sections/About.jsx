@@ -20,7 +20,7 @@ const facets = [
   },
   {
     title: 'Creative technology', sub: "what I'm exploring",
-    text: "I'm currently learning React and exploring GSAP and Three.js, the tools behind the interactive building at the top of this page.",
+    text: 'I explore GSAP, Three.js and React Three Fiber: the tools behind the interactive application stack at the top of this page.',
   },
   {
     title: 'Built for visitors', sub: "who it's for",

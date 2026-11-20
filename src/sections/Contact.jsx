@@ -3,7 +3,7 @@ import SectionHeading from '../components/SectionHeading';
 import { SmartLink } from '../components/Placeholder';
 import { site } from '../data/site';
 
-const projectTypes = ['Website', 'WordPress', 'Framer', 'Shopify', 'Interactive / 3D', 'Other'];
+const projectTypes = ['Job opportunity', 'Website', 'Web application', 'WordPress', 'Framer', 'Other'];
 
 const encode = (data) => new URLSearchParams(data).toString();
 
@@ -14,7 +14,7 @@ const encode = (data) => new URLSearchParams(data).toString();
   so the form shows a friendly message with the email fallback.
 */
 export default function Contact() {
-  const [values, setValues] = useState({ name: '', email: '', projectType: 'Website', message: '' });
+  const [values, setValues] = useState({ name: '', email: '', projectType: 'Job opportunity', message: '' });
   const [status, setStatus] = useState('idle'); // idle | sending | sent | error
 
   const update = (e) => setValues({ ...values, [e.target.name]: e.target.value });
@@ -30,13 +30,13 @@ export default function Contact() {
       });
       if (!res.ok) throw new Error(res.status);
       setStatus('sent');
-      setValues({ name: '', email: '', projectType: 'Website', message: '' });
+      setValues({ name: '', email: '', projectType: 'Job opportunity', message: '' });
     } catch {
       setStatus('error');
     }
   };
 
-  const mailto = `mailto:${site.email}?subject=${encodeURIComponent('Project enquiry')}`;
+  const mailto = `mailto:${site.email}?subject=${encodeURIComponent('Hello from your portfolio')}`;
 
   return (
     <section className="block contact" id="contact" aria-labelledby="contact-h">
@@ -71,7 +71,7 @@ export default function Contact() {
             <input id="cf-email" name="email" type="email" required autoComplete="email" value={values.email} onChange={update} />
           </div>
           <fieldset className="field types">
-            <legend>Project type</legend>
+            <legend>What's it about?</legend>
             <div className="chips">
               {projectTypes.map((t) => (
                 <label key={t} className={`chip ${values.projectType === t ? 'on' : ''}`}>

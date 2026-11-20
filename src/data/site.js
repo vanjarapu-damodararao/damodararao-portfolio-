@@ -1,20 +1,30 @@
 /* =========================================================
    SITE DETAILS: edit this file to update your personal info.
-   Anything marked PLACEHOLDER should be replaced.
    Social links with url: null show as "link to be added".
    ========================================================= */
 
 export const site = {
   name: 'Damodara Rao',
-  title: 'Creative Web Developer & Interactive Experience Developer',
+  title: 'Creative Web Developer · React.js Developer',
   shortTitle: 'Creative Web Developer',
-  tagline: ['Building digital', 'experiences beyond', 'the ordinary.'],
+  tagline: ['Websites & web applications,', 'from interface to database.'],
   intro:
-    'I design and develop modern websites, interactive experiences and digital solutions that bring ideas to life.',
+    '2+ years building client websites and business web applications with React, PHP and WordPress. Currently a Web Developer at The Go-To Guy!',
+
+  // Facts shown under the intro: who I work for, and the featured project
+  proof: [
+    { label: 'Now', text: 'Web Developer, The Go-To Guy!' },
+    { label: 'Before', text: 'Software Developer, Bigapple' },
+    { label: 'Featured', text: 'LeadPilot ↓', href: '#work' },
+  ],
+
+  // Résumé PDF: put the file in /public (e.g. /Damodara-Rao-Resume.pdf) and set the path.
+  // While null, the button shows as "coming soon" and is not clickable.
+  resumeUrl: null,
 
   // Set to false to hide the "Available" badge in the hero
   available: true,
-  availabilityText: 'Available for new projects',
+  availabilityText: 'Open to developer roles & freelance work',
 
   email: 'dhamuvanjarapu2002@gmail.com',
   emailIsPlaceholder: false,
@@ -33,6 +43,7 @@ export const navLinks = [
   { id: 'home', label: 'Home' },
   { id: 'about', label: 'About' },
   { id: 'work', label: 'Work' },
-  { id: 'expertise', label: 'Expertise' },
+  { id: 'skills', label: 'Skills' },
+  { id: 'journey', label: 'Experience' },
   { id: 'contact', label: 'Contact' },
 ];

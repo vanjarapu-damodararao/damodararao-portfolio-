@@ -32,7 +32,8 @@ export default function Navbar() {
   // 2) Highlight the link of the section currently in the middle of the screen
   useEffect(() => {
     const ids = ['home', 'about', 'expertise', 'work', 'skills', 'journey', 'experiments', 'testimonials', 'contact'];
-    const map = { skills: 'expertise', journey: 'expertise', experiments: 'work', testimonials: 'contact' };
+    // Sections without their own menu link highlight the closest one
+    const map = { expertise: 'about', experiments: 'journey', testimonials: 'contact' };
     const io = new IntersectionObserver(
       (entries) => entries.forEach((e) => e.isIntersecting && setActive(map[e.target.id] || e.target.id)),
       { rootMargin: '-45% 0px -50% 0px' }

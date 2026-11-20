@@ -46,9 +46,17 @@ export default function Hero() {
       el.style.removeProperty('--namesize');
     };
     fit();
+    // Re-measure once the web fonts arrive (fonts.ready can resolve before Archivo has loaded)
     document.fonts?.ready.then(fit);
+    document.fonts?.addEventListener?.('loadingdone', fit);
+    document.fonts?.load?.('900 100px Archivo').then(fit).catch(() => {});
+    const late = setTimeout(fit, 1500);
     window.addEventListener('resize', fit);
-    return () => window.removeEventListener('resize', fit);
+    return () => {
+      window.removeEventListener('resize', fit);
+      document.fonts?.removeEventListener?.('loadingdone', fit);
+      clearTimeout(late);
+    };
   }, [mobile]);
 
   // Intro animation (text) + scroll-driven assembly of the building
@@ -73,7 +81,8 @@ export default function Hero() {
       gsap.timeline({ defaults: { ease: 'expo.out' } })
         .from('.name .c > span', { yPercent: 110, duration: 1.3, stagger: 0.035 }, 0.15)
         .from('.tagline span', { yPercent: 60, opacity: 0, duration: 1, stagger: 0.08 }, 0.4)
-        .from(['.hero .role', '.hero .desc', '.hero .ctas .btn', '.avail', '.cue'], { y: 16, opacity: 0, duration: 0.9, stagger: 0.06 }, 0.6);
+        .from(['.hero .role', '.hero .desc', '.hero .ctas > *', '.hero .proof', '.avail', '.cue'], { y: 16, opacity: 0, duration: 0.9, stagger: 0.06 }, 0.6)
+        .from('.name-dim', { scaleX: 0, duration: 1.4, ease: 'expo.inOut' }, 0.3);
     }, heroRef);
     return () => ctx.revert();
   }, [reduced, input]);
@@ -83,8 +92,11 @@ export default function Hero() {
     const stage = stageRef.current;
     let lastX = 0;
     const onMove = (e) => {
-      input.mx = e.clientX / window.innerWidth - 0.5;
-      input.my = e.clientY / window.innerHeight - 0.5;
+      // While a layer label is hovered, hold the lean still so the label stays under the cursor
+      if (!input.labelHover) {
+        input.mx = e.clientX / window.innerWidth - 0.5;
+        input.my = e.clientY / window.innerHeight - 0.5;
+      }
       if (input.dragging) { input.drag += (e.clientX - lastX) * 0.008; lastX = e.clientX; }
     };
     const onDown = (e) => { input.dragging = true; lastX = e.clientX; };
@@ -134,7 +146,7 @@ export default function Hero() {
                   onMouseLeave={() => { input.labelHover = false; input.hover = -1; }}
                 >
                   <span className="lead" />
-                  <b>{l.n} {l.name}</b>
+                  <b>{l.n} <span className="ln-full">{l.name}</span><span className="ln-short">{l.short || l.name}</span></b>
                   <em>{l.detail}</em>
                   <code>{l.code}</code>
                 </div>
@@ -142,7 +154,7 @@ export default function Hero() {
               <div className="fl live-stamp" ref={(el) => (labelRefs.current[4] = el)}>
                 <span className="lead" />
                 <strong><i />Live</strong>
-                <em>from blueprint to browser</em>
+                <em>built &amp; shipped</em>
               </div>
             </div>
           </SceneBoundary>
@@ -162,16 +174,33 @@ export default function Hero() {
         </p>
         <p className="desc">{site.intro}</p>
         <div className="ctas">
-          <Button href="#work" variant="solid" arrow="↗">Explore My Work</Button>
-          <Button href="#contact">Let's Work Together</Button>
+          <Button href="#work" variant="solid" arrow="↗">View LeadPilot case study</Button>
+          <Button href="#contact">Contact me</Button>
+          {site.resumeUrl ? (
+            <a className="cv" href={site.resumeUrl} download>Résumé <small>PDF ↓</small></a>
+          ) : (
+            <span className="cv off" aria-disabled="true" title="Résumé PDF coming soon">Résumé <small>PDF · coming soon</small></span>
+          )}
         </div>
+        <dl className="proof">
+          {site.proof.map((p) => (
+            <div key={p.label}>
+              <dt>{p.label}</dt>
+              <dd>{p.href ? <a href={p.href}>{p.text}</a> : p.text}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
 
-      <p className="cue" aria-hidden="true"><span />Scroll to launch the website</p>
+      <p className="cue" aria-hidden="true"><span />Scroll to assemble the application</p>
 
       <h1 className="name" ref={nameRef}>
         <span className="sr-only">{site.name}, {site.title}</span>
-        <span aria-hidden="true">
+        {/* Drafting dimension line measuring the name, like a title on a drawing */}
+        <span className="name-dim" aria-hidden="true">
+          <i /><em>Fig. 01 · {site.name} · Web developer</em><i />
+        </span>
+        <span className="name-row" aria-hidden="true">
           {site.name.split(' ').map((w) => (
             <span className="w" key={w}>{nameLetters(w)}</span>
           ))}

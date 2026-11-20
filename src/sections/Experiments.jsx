@@ -127,7 +127,7 @@ function DemoInk({ reduced }) {
 }
 
 const experiments = [
-  { n: '01', title: 'Interactive 3D objects', text: 'A wireframe of the hero building. Real geometry, drag to spin.', tech: 'Three.js · R3F', Demo: Demo3D, wide: true },
+  { n: '01', title: 'Interactive 3D objects', text: 'A wireframe of the four-layer application stack from the top of the page. Real geometry, drag to spin.', tech: 'Three.js · R3F', Demo: Demo3D, wide: true },
   { n: '02', title: 'Scroll-based storytelling', text: 'Scroll and the page builds itself: structure, then style, then behaviour.', tech: 'GSAP ScrollTrigger', Demo: DemoScroll },
   { n: '03', title: 'Creative typography', text: 'One variable font. Width and weight respond to your pointer.', tech: 'Variable fonts · JS', Demo: DemoType },
   { n: '04', title: 'Experimental interactions', text: 'An ink field that parts around the pointer.', tech: 'Canvas 2D', Demo: DemoInk, wide: true },

@@ -1,16 +1,16 @@
 /* =========================================================
-   FROM BLUEPRINT TO BROWSER: procedural hero model.
+   HOW A WEB APPLICATION IS BUILT: procedural hero model.
 
-   Four page-shaped layers, one per layer of a website. Each
+   Four page-shaped layers, built from the ground up. Each
    layer's surface is drawn on a canvas so it shows what that
-   layer really is:
-     01 HTML        → dashed wireframe with <header>, <main>…
-     02 CSS         → type, colour swatches, a CSS rule
-     03 JavaScript  → code, a toggle, a cursor, motion path
-     04 CMS         → content blocks and a Publish button
-   On scroll the layers close together, their 3D parts flatten
-   into the page, and a finished browser window lands on top:
-   the website goes live.
+   layer really does in a web application:
+     01 Database           → tables, rows, a relation   (SQL · PostgreSQL)
+     02 API                → endpoints and a JSON reply (REST)
+     03 Application logic  → a function and its flow     (JavaScript · PHP)
+     04 Interface          → React components            (React.js)
+   Small orange "requests" travel up and down between the
+   layers. On scroll the layers close together, their 3D parts
+   press flat, and the finished application lands on top.
 
    Look: flat "drawing" tones (MeshBasicMaterial, no lights),
    ink outlines on every edge, pencil hatching on the sides.
@@ -34,7 +34,7 @@ const C = {
 
 const CW = 900, CH = 600; // canvas size, same 3:2 ratio as the plate
 const FONT = { d: 'Archivo, system-ui, sans-serif', s: '"Instrument Serif", Georgia, serif', m: '"JetBrains Mono", ui-monospace, monospace' };
-const INK = '#16181D', GRAPH = '#5C6068', ORANGE = '#FF4F1A', DEEP = '#B8360B', PAPER = '#F4F0E7', PAPER2 = '#E2DCCF';
+const INK = '#16181D', GRAPH = '#5C6068', ORANGE = '#FF4F1A', DEEP = '#B8360B', PAPER = '#F4F0E7', PAPER2 = '#E2DCCF', NAVY = '#1B2A4A';
 
 /** Pencil hatching drawn on a small canvas, used on the plate sides. */
 function makeHatch() {
@@ -62,122 +62,146 @@ function makeHatch() {
 function base(g) {
   g.fillStyle = PAPER;
   g.fillRect(0, 0, CW, CH);
-  g.strokeStyle = 'rgba(22,24,29,.06)';
-  g.lineWidth = 1;
-  for (let x = 0; x <= CW; x += 30) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, CH); g.stroke(); }
-  for (let y = 0; y <= CH; y += 30) { g.beginPath(); g.moveTo(0, y); g.lineTo(CW, y); g.stroke(); }
 }
 const text = (g, s, x, y, font, color = INK) => { g.font = font; g.fillStyle = color; g.fillText(s, x, y); };
 function box(g, x, y, w, h, { fill, stroke = INK, dash, lw = 2 } = {}) {
   if (fill) { g.fillStyle = fill; g.fillRect(x, y, w, h); }
   if (stroke) { g.setLineDash(dash || []); g.lineWidth = lw; g.strokeStyle = stroke; g.strokeRect(x, y, w, h); g.setLineDash([]); }
 }
+function arrow(g, x1, y1, x2, y2, color = INK) {
+  g.strokeStyle = color; g.fillStyle = color; g.lineWidth = 2.5;
+  g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+  const a = Math.atan2(y2 - y1, x2 - x1);
+  g.beginPath(); g.moveTo(x2, y2);
+  g.lineTo(x2 - 14 * Math.cos(a - 0.45), y2 - 14 * Math.sin(a - 0.45));
+  g.lineTo(x2 - 14 * Math.cos(a + 0.45), y2 - 14 * Math.sin(a + 0.45));
+  g.closePath(); g.fill();
+}
+const caption = (g, s) => text(g, s, 40, 570, `italic 36px ${FONT.s}`, GRAPH);
 
 const DRAW = [
-  // 01 HTML: structure as a dashed wireframe with tag names
+  // 01 Database: two related tables
   (g) => {
     base(g);
-    const d = { stroke: GRAPH, dash: [10, 7] };
-    const tag = (s, x, y) => text(g, s, x, y, `600 22px ${FONT.m}`, DEEP);
-    box(g, 40, 40, 820, 80, d); tag('<header>', 56, 72); box(g, 560, 58, 280, 44, d); tag('<nav>', 576, 88);
-    box(g, 40, 145, 540, 250, d); tag('<main>', 56, 178); box(g, 70, 200, 340, 46, d); tag('<h1>', 84, 231);
-    box(g, 70, 262, 460, 18, { stroke: GRAPH, dash: [6, 6] }); box(g, 70, 292, 380, 18, { stroke: GRAPH, dash: [6, 6] });
-    box(g, 70, 330, 150, 44, d); tag('<a>', 84, 360);
-    box(g, 605, 145, 255, 250, d); tag('<aside>', 621, 178);
-    [40, 320, 600].forEach((x) => box(g, x, 420, 260, 110, d)); tag('<section>', 56, 452);
-    box(g, 40, 548, 820, 30, d); tag('<footer>', 56, 572);
+    const table = (x, y, w, name, cols, rows) => {
+      box(g, x, y, w, 50, { fill: INK, stroke: null });
+      text(g, name, x + 18, y + 34, `600 24px ${FONT.m}`, PAPER);
+      const cw = w / cols.length;
+      cols.forEach((c, i) => text(g, c, x + 14 + i * cw, y + 80, `500 18px ${FONT.m}`, DEEP));
+      for (let r = 0; r < rows; r++) {
+        const ry = y + 96 + r * 36;
+        g.fillStyle = r % 2 ? PAPER : PAPER2; g.fillRect(x, ry, w, 36);
+        cols.forEach((_, i) => { g.fillStyle = i === 0 ? INK : GRAPH; g.fillRect(x + 14 + i * cw, ry + 14, cw * (i === 0 ? 0.3 : 0.62), 8); });
+      }
+      box(g, x, y, w, 96 + rows * 36, { stroke: INK });
+    };
+    table(40, 40, 470, 'leads', ['id', 'name', 'status'], 7);
+    table(600, 40, 260, 'notes', ['id', 'lead_id'], 4);
+    // relation line: notes.lead_id → leads.id
+    g.setLineDash([10, 8]); g.strokeStyle = ORANGE; g.lineWidth = 3;
+    g.beginPath(); g.moveTo(600, 150); g.lineTo(560, 150); g.lineTo(560, 470); g.lineTo(70, 470); g.lineTo(70, 380); g.stroke(); g.setLineDash([]);
+    text(g, 'select * from leads;', 600, 400, `500 22px ${FONT.m}`, INK);
+    caption(g, 'tables & relations');
   },
-  // 02 CSS: type, colour, spacing and a rule
+  // 02 API: endpoints and a JSON response
   (g) => {
     base(g);
-    text(g, 'Aa', 40, 210, `900 190px ${FONT.d}`);
-    text(g, 'Archivo', 50, 260, `600 26px ${FONT.d}`, GRAPH);
-    text(g, 'Aa', 330, 190, `italic 150px ${FONT.s}`);
-    text(g, 'Instrument Serif', 336, 260, `600 26px ${FONT.d}`, GRAPH);
-    const sw = [PAPER2, INK, GRAPH, ORANGE, '#1B2A4A'];
-    sw.forEach((c, i) => box(g, 40 + i * 120, 310, 100, 100, { fill: c, stroke: INK }));
-    box(g, 640, 40, 220, 370, { fill: INK, stroke: null });
-    ['.hero {', '  color: ink;', '  font: Archivo;', '  gap: 24px;', '  padding: 64px;', '}'].forEach((l, i) =>
-      text(g, l, 660, 90 + i * 52, `500 24px ${FONT.m}`, i === 0 || i === 5 ? ORANGE : PAPER));
-    // spacing ruler
-    g.strokeStyle = INK; g.lineWidth = 2;
-    g.beginPath(); g.moveTo(40, 470); g.lineTo(860, 470); g.stroke();
-    [8, 16, 24, 40, 64, 96, 160].reduce((x, s) => {
-      g.beginPath(); g.moveTo(x, 455); g.lineTo(x, 485); g.stroke();
-      text(g, String(s), x + 4, 515, `500 20px ${FONT.m}`, GRAPH);
-      return x + s * 0.9 + 40;
-    }, 40);
-    text(g, 'layout · colour · type', 40, 570, `italic 34px ${FONT.s}`, GRAPH);
-  },
-  // 03 JavaScript: behaviour
-  (g) => {
-    base(g);
-    box(g, 40, 40, 500, 330, { fill: INK, stroke: null });
-    [
-      ['btn', '.addEventListener(', ORANGE],
-      ['  ', "'click', () => {", PAPER],
-      ['  ', '  menu.toggle()', PAPER],
-      ['  ', '  gsap.to(card,', PAPER],
-      ['  ', '    { y: 0 })', PAPER],
-      ['  ', '})', PAPER],
-    ].forEach(([a, b, c], i) => { text(g, a, 60, 95 + i * 48, `500 25px ${FONT.m}`, ORANGE); text(g, b, a === 'btn' ? 110 : 60, 95 + i * 48, `500 25px ${FONT.m}`, c); });
-    // toggle switch
-    g.lineWidth = 3; g.strokeStyle = INK; g.beginPath(); g.roundRect(600, 60, 180, 80, 40); g.stroke();
-    text(g, 'toggle()', 600, 180, `500 24px ${FONT.m}`, GRAPH);
-    // motion path
-    g.setLineDash([12, 10]); g.strokeStyle = ORANGE; g.lineWidth = 3;
-    g.beginPath(); g.moveTo(80, 520); g.quadraticCurveTo(420, 300, 820, 470); g.stroke(); g.setLineDash([]);
-    box(g, 50, 490, 60, 60, { fill: PAPER2, stroke: INK });
-    box(g, 790, 440, 60, 60, { fill: ORANGE, stroke: INK });
-    // cursor
-    g.fillStyle = INK; g.beginPath();
-    g.moveTo(640, 220); g.lineTo(640, 300); g.lineTo(660, 282); g.lineTo(676, 318); g.lineTo(690, 311); g.lineTo(674, 276); g.lineTo(700, 274); g.closePath(); g.fill();
-    text(g, 'behaviour & motion', 580, 380, `italic 34px ${FONT.s}`, GRAPH);
-  },
-  // 04 CMS: content management
-  (g) => {
-    base(g);
-    box(g, 40, 40, 200, 520, { fill: PAPER2, stroke: INK });
-    ['Pages', 'Posts', 'Media', 'Users', 'Settings'].forEach((s, i) => text(g, s, 64, 100 + i * 56, `600 26px ${FONT.d}`, i === 1 ? DEEP : INK));
-    g.fillStyle = ORANGE; g.fillRect(40, 72 + 56, 6, 40);
-    [0, 1, 2].forEach((i) => {
-      const y = 40 + i * 140;
-      box(g, 270, y, 590, 120, { stroke: INK });
-      box(g, 285, y + 15, 130, 90, { fill: PAPER2, stroke: INK });
-      g.strokeStyle = GRAPH; g.lineWidth = 1.5; g.beginPath(); g.moveTo(285, y + 15); g.lineTo(415, y + 105); g.moveTo(415, y + 15); g.lineTo(285, y + 105); g.stroke();
-      box(g, 440, y + 22, 300 - i * 50, 20, { fill: INK, stroke: null });
-      box(g, 440, y + 58, 380, 12, { fill: GRAPH, stroke: null });
-      box(g, 440, y + 80, 320, 12, { fill: GRAPH, stroke: null });
+    const rows = [['GET', '/api/leads', '200'], ['POST', '/api/leads', '201'], ['PATCH', '/api/leads/:id', '200'], ['DELETE', '/api/leads/:id', '204']];
+    rows.forEach(([m, p, s], i) => {
+      const y = 40 + i * 78;
+      box(g, 40, y, 500, 62, { stroke: INK });
+      box(g, 40, y, 110, 62, { fill: i === 1 ? ORANGE : INK, stroke: null });
+      text(g, m, 56, y + 40, `600 22px ${FONT.m}`, i === 1 ? INK : PAPER);
+      text(g, p, 170, y + 40, `500 24px ${FONT.m}`, INK);
+      text(g, s, 478, y + 40, `600 22px ${FONT.m}`, s.startsWith('2') ? '#2F7D4F' : DEEP);
     });
-    box(g, 660, 480, 200, 70, { fill: ORANGE, stroke: INK });
-    text(g, 'Publish', 702, 526, `700 30px ${FONT.d}`);
-    text(g, 'content', 290, 540, `italic 40px ${FONT.s}`, GRAPH);
+    box(g, 580, 40, 280, 300, { fill: INK, stroke: null });
+    ['{', '  "id": 1042,', '  "name": "Ana",', '  "status": "new"', '}'].forEach((l, i) =>
+      text(g, l, 600, 92 + i * 46, `500 22px ${FONT.m}`, i === 0 || i === 4 ? ORANGE : PAPER));
+    arrow(g, 540, 150, 578, 150, ORANGE);
+    text(g, 'JSON', 600, 380, `600 22px ${FONT.m}`, DEEP);
+    caption(g, 'requests & responses');
   },
-  // 05 Browser: the finished, live website
+  // 03 Application logic: a function and its flow
   (g) => {
     base(g);
-    g.fillStyle = PAPER; g.fillRect(0, 0, CW, CH);
+    box(g, 40, 40, 520, 300, { fill: INK, stroke: null });
+    [
+      ['function ', 'saveLead(form) {', ORANGE, PAPER],
+      ['  ', 'const lead = validate(form)', PAPER, PAPER],
+      ['  ', 'if (!lead.ok) return error()', PAPER, PAPER],
+      ['  ', 'await db.insert(lead)', PAPER, PAPER],
+      ['  ', 'notify(team, lead)', PAPER, PAPER],
+      ['', '}', ORANGE, ORANGE],
+    ].forEach(([a, b, ca, cb], i) => {
+      const y = 92 + i * 44;
+      text(g, a, 60, y, `500 22px ${FONT.m}`, ca);
+      g.font = `500 22px ${FONT.m}`;
+      text(g, b, 60 + g.measureText(a).width, y, `500 22px ${FONT.m}`, cb);
+    });
+    // flow: validate → save → notify
+    const steps = ['validate', 'save', 'notify'];
+    steps.forEach((s, i) => {
+      const x = 40 + i * 290;
+      box(g, x, 400, 230, 80, { fill: i === 1 ? PAPER2 : PAPER, stroke: INK });
+      text(g, s, x + 24, 450, `600 26px ${FONT.d}`, INK);
+      if (i < 2) arrow(g, x + 234, 440, x + 286, 440, INK);
+    });
+    box(g, 610, 60, 250, 260, { stroke: GRAPH, dash: [10, 8] });
+    text(g, 'JavaScript', 632, 120, `700 28px ${FONT.d}`);
+    text(g, 'PHP', 632, 170, `700 28px ${FONT.d}`);
+    text(g, 'business rules', 632, 290, `italic 30px ${FONT.s}`, GRAPH);
+    caption(g, 'logic & rules');
+  },
+  // 04 Interface: React components
+  (g) => {
+    base(g);
+    const comp = (x, y, w, h, name, opts = {}) => {
+      box(g, x, y, w, h, { fill: opts.fill, stroke: opts.fill === INK ? null : GRAPH, dash: opts.fill ? null : [10, 7] });
+      text(g, name, x + 14, y + 32, `600 21px ${FONT.m}`, opts.fill === INK ? PAPER : DEEP);
+    };
+    comp(40, 40, 820, 70, '<Header />');
+    comp(40, 130, 190, 360, '<Sidebar />');
+    comp(250, 130, 610, 90, '<Pipeline />');
+    comp(250, 240, 610, 250, '<LeadTable />');
+    for (let r = 0; r < 4; r++) {
+      const y = 296 + r * 46;
+      g.fillStyle = r % 2 ? PAPER2 : PAPER; g.fillRect(266, y, 578, 40);
+      g.fillStyle = INK; g.fillRect(282, y + 16, 140, 8);
+      g.fillStyle = GRAPH; g.fillRect(450, y + 16, 200, 8);
+      g.fillStyle = r === 0 ? ORANGE : NAVY; g.fillRect(700, y + 12, 110, 16);
+    }
+    box(g, 700, 510, 160, 60, { fill: ORANGE, stroke: INK });
+    text(g, '<Button />', 714, 548, `600 20px ${FONT.m}`, INK);
+    caption(g, 'components & state');
+  },
+  // 05 The finished application, live in the browser
+  (g) => {
+    base(g);
     box(g, 0, 0, CW, 70, { fill: INK, stroke: null });
     [ORANGE, PAPER, PAPER].forEach((c, i) => { g.fillStyle = c; g.beginPath(); g.arc(40 + i * 36, 35, 11, 0, Math.PI * 2); g.fill(); });
     box(g, 170, 16, 560, 38, { fill: '#2A2D34', stroke: null });
-    text(g, 'damodararao.dev', 196, 44, `500 22px ${FONT.m}`, PAPER);
+    text(g, 'your-app.com/dashboard', 196, 44, `500 22px ${FONT.m}`, PAPER);
     text(g, '● LIVE', 760, 45, `700 22px ${FONT.d}`, ORANGE);
-    // page
-    text(g, 'DAMODARA RAO', 40, 120, `800 26px ${FONT.d}`);
-    ['About', 'Work', 'Contact'].forEach((s, i) => text(g, s, 560 + i * 100, 120, `500 22px ${FONT.d}`, GRAPH));
-    g.fillStyle = 'rgba(22,24,29,.15)'; g.fillRect(40, 140, 820, 2);
-    text(g, 'Building digital', 40, 225, `italic 66px ${FONT.s}`);
-    text(g, 'experiences.', 40, 290, `italic 66px ${FONT.s}`);
-    box(g, 40, 325, 220, 60, { fill: INK, stroke: null });
-    text(g, 'View work ↗', 66, 364, `600 24px ${FONT.d}`, PAPER);
-    box(g, 280, 325, 60, 60, { fill: ORANGE, stroke: null });
-    box(g, 520, 170, 340, 215, { fill: PAPER2, stroke: INK });
-    g.strokeStyle = INK; g.lineWidth = 2; g.beginPath(); g.moveTo(560, 340); g.lineTo(640, 250); g.lineTo(700, 310); g.lineTo(750, 270); g.lineTo(830, 340); g.stroke();
-    [40, 320, 600].forEach((x, i) => {
-      box(g, x, 415, 260, 150, { stroke: INK });
-      box(g, x + 16, 431, 228, 80, { fill: i === 1 ? ORANGE : PAPER2, stroke: null });
-      box(g, x + 16, 528, 150, 14, { fill: INK, stroke: null });
-    });
+    // app shell
+    box(g, 0, 70, 180, 530, { fill: '#FFFFFF', stroke: null });
+    g.fillStyle = NAVY; g.fillRect(24, 96, 28, 28); g.fillStyle = ORANGE; g.fillRect(44, 100, 6, 6);
+    [150, 196, 242, 288].forEach((y, i) => { g.fillStyle = i === 0 ? NAVY : '#E6E3DC'; g.fillRect(24, y, i === 0 ? 120 : 100, 14); });
+    text(g, 'Good morning.', 210, 130, `700 32px ${FONT.d}`);
+    // pipeline bar
+    [['#AEB9D0', 190], ['#8394B8', 150], ['#5A6E99', 120], ['#2E4270', 80], ['#2F7D4F', 70], ['#BBA9A1', 50]].reduce((x, [c, w]) => {
+      g.fillStyle = c; g.fillRect(x, 160, w - 4, 34); return x + w;
+    }, 210);
+    // chart card + list card
+    box(g, 210, 220, 400, 230, { fill: '#FFFFFF', stroke: '#D3CFC6' });
+    g.strokeStyle = NAVY; g.lineWidth = 4; g.beginPath();
+    [[230, 400], [290, 360], [350, 380], [410, 300], [470, 330], [530, 260], [590, 280]].forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+    g.stroke();
+    box(g, 630, 220, 250, 230, { fill: '#FFFFFF', stroke: '#D3CFC6' });
+    [0, 1, 2, 3].forEach((r) => { const y = 250 + r * 48; g.fillStyle = '#E2DCCF'; g.beginPath(); g.arc(660, y + 10, 12, 0, Math.PI * 2); g.fill();
+      g.fillStyle = INK; g.fillRect(684, y + 4, 110, 8); g.fillStyle = r === 0 ? ORANGE : '#EEF0F5'; g.fillRect(810, y, 50, 20); });
+    box(g, 210, 470, 670, 110, { fill: '#FFFFFF', stroke: '#D3CFC6' });
+    [0, 1].forEach((r) => { g.fillStyle = INK; g.fillRect(230, 500 + r * 40, 200, 8); g.fillStyle = GRAPH; g.fillRect(460, 500 + r * 40, 260, 8); });
   },
 ];
 
@@ -224,13 +248,21 @@ export function createBuilding({ startDrop = 9 } = {}) {
   /** Box in canvas pixels, standing on the plate (used for the 3D parts). */
   const onPage = (x, y, w, h, height, parent, mats) =>
     solid((w / CW) * W, height, (h / CH) * D, px(x + w / 2), TOP + height / 2, pz(y + h / 2), parent, mats);
-  /** Wireframe-only box: the "structure" before it has any skin. */
+  /** Wireframe-only box: a component's outline before it's rendered. */
   function wire(x, y, w, h, height, parent) {
     const g = track(new THREE.BoxGeometry((w / CW) * W, height, (h / CH) * D));
     const l = new THREE.LineSegments(track(new THREE.EdgesGeometry(g)), wireMat);
     l.computeLineDistances();
     l.position.set(px(x + w / 2), TOP + height / 2, pz(y + h / 2));
     parent.add(l);
+  }
+  function cyl(r, h, x, z, y0, parent, mats = paper) {
+    const g = track(new THREE.CylinderGeometry(r, r, h, 28));
+    const m = new THREE.Mesh(g, [mats[1], mats[2], mats[2]]);
+    m.add(new THREE.LineSegments(track(new THREE.EdgesGeometry(g, 40)), lineMat));
+    m.position.set(x, y0 + h / 2, z);
+    parent.add(m);
+    return m;
   }
 
   const group = new THREE.Group();
@@ -256,37 +288,46 @@ export function createBuilding({ startDrop = 9 } = {}) {
     f.userData = { drop: browser ? 0 : startDrop, lift: 0, mats, edge: slab.children[0].material };
   }
 
-  // 01 HTML: dashed wireframe volumes over the layout
+  // 01 Database: the classic stacked-disc database symbol beside the tables
   {
     const p = parts[0];
-    wire(40, 40, 820, 80, 0.35, p);
-    wire(40, 145, 540, 250, 0.55, p);
-    wire(605, 145, 255, 250, 0.45, p);
-    [40, 320, 600].forEach((x) => wire(x, 420, 260, 110, 0.3, p));
+    [0, 1, 2].forEach((k) => cyl(0.36, 0.17, px(730), pz(500), TOP + k * 0.2, p, k === 2 ? orange : paper));
+    onPage(40, 40, 470, 50, 0.12, p);
+    onPage(600, 40, 260, 50, 0.12, p);
   }
-  // 02 CSS: colour swatches rise as small blocks
+  // 02 API: the endpoints stand up like a row of doors
   {
     const p = parts[1];
-    [0.18, 0.3, 0.42, 0.55, 0.24].forEach((h, k) => onPage(40 + k * 120, 310, 100, 100, h, p, k === 3 ? orange : paper));
+    [0, 1, 2, 3].forEach((i) => onPage(40, 40 + i * 78, 110, 62, 0.14 + (i === 1 ? 0.16 : 0), p, i === 1 ? orange : paper));
+    onPage(580, 40, 280, 300, 0.1, p);
   }
-  // 03 JavaScript: the moving element and the toggle knob
+  // 03 Application logic: the three steps as blocks
   {
     const p = parts[2];
-    onPage(790, 440, 60, 60, 0.35, p, orange);
-    onPage(50, 490, 60, 60, 0.2, p);
-    const g = track(new THREE.CylinderGeometry(0.2, 0.2, 0.22, 24));
-    const knob = new THREE.Mesh(g, [orange[1], orange[2], orange[2]]);
-    knob.add(new THREE.LineSegments(track(new THREE.EdgesGeometry(g, 40)), lineMat));
-    knob.position.set(px(740), TOP + 0.11, pz(100));
-    p.add(knob);
-    p.userData.knob = knob;
+    [0, 1, 2].forEach((i) => onPage(40 + i * 290, 400, 230, 80, 0.22 + i * 0.08, p, i === 1 ? orange : paper));
   }
-  // 04 CMS: content cards and the Publish button
+  // 04 Interface: component outlines (dashed) and a solid button
   {
     const p = parts[3];
-    [0, 1, 2].forEach((i) => onPage(285, 55 + i * 140, 130, 90, 0.16 + i * 0.06, p));
-    onPage(660, 480, 200, 70, 0.14, p, orange);
+    wire(40, 40, 820, 70, 0.3, p);
+    wire(40, 130, 190, 360, 0.5, p);
+    wire(250, 130, 610, 90, 0.36, p);
+    wire(250, 240, 610, 250, 0.44, p);
+    onPage(700, 510, 160, 60, 0.18, p, orange);
   }
+
+  // "Requests": small orange cubes that travel between the layers
+  const packets = [0, 1, 2].map((k) => {
+    const m = solid(0.22, 0.22, 0.22, W / 2 - 0.45 - k * 0.5, 0, D / 2 - 0.45, group, orange);
+    m.userData.phase = k / 3;
+    return m;
+  });
+  // the shaft they travel in (a dashed vertical line)
+  const shaftMat = track(new THREE.LineDashedMaterial({ color: C.survey, dashSize: 0.12, gapSize: 0.1 }));
+  const shaft = new THREE.Line(track(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 1, 0)])), shaftMat);
+  shaft.position.set(W / 2 - 0.95, 0, D / 2 - 0.45);
+  shaft.computeLineDistances();
+  group.add(shaft);
 
   // Orange dimension line measuring the stack height
   const sMat = track(new THREE.LineBasicMaterial({ color: C.survey }));
@@ -307,13 +348,8 @@ export function createBuilding({ startDrop = 9 } = {}) {
   fp.computeLineDistances();
   group.add(fp);
 
-  // Faint drafting grid (not rotated with the stack)
-  const grid = new THREE.GridHelper(18, 36, C.ink, C.ink);
-  grid.material.transparent = true;
-  grid.material.opacity = 0.06;
-  grid.position.y = -0.5;
-  track(grid.geometry);
-  track(grid.material);
+  // No ground grid: the hero background stays clean paper.
+  const grid = new THREE.Group();
 
   return {
     group,
@@ -321,6 +357,8 @@ export function createBuilding({ startDrop = 9 } = {}) {
     floors,
     slabs,
     parts,
+    packets,
+    shaft,
     dimLine,
     tick1,
     dispose: () => disposables.forEach((d) => d.dispose && d.dispose()),

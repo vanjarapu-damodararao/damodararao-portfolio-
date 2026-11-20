@@ -1,9 +1,9 @@
-// Layer labels for the hero stack. Kept separate from buildModel.js
-// so the page can show labels without downloading Three.js up front.
+// Layer labels for the hero stack, bottom to top. Kept separate from
+// buildModel.js so the page can show labels without downloading Three.js.
 // `code` is the tiny snippet shown when a visitor hovers a layer.
 export const LAYERS = [
-  { n: '01', name: 'HTML', detail: 'Structure', code: '<header> <main> <footer>' },
-  { n: '02', name: 'CSS', detail: 'Style', code: '.hero { color: var(--ink) }' },
-  { n: '03', name: 'JavaScript', detail: 'Behaviour', code: "btn.onclick = () => menu.toggle()" },
-  { n: '04', name: 'CMS', detail: 'Content', code: 'WordPress · Webflow · Laravel' },
+  { n: '01', name: 'Database', detail: 'SQL · PostgreSQL', code: 'select * from leads;' },
+  { n: '02', name: 'API', detail: 'REST · JSON', code: 'POST /api/leads → 201' },
+  { n: '03', name: 'Application logic', short: 'Logic', detail: 'JavaScript · PHP', code: 'saveLead(form)' },
+  { n: '04', name: 'Interface', detail: 'React.js · HTML · CSS', code: '<LeadTable leads={leads} />' },
 ];

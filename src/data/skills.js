@@ -1,50 +1,20 @@
 /* =========================================================
-   SKILLS & TOOLS, grouped by "layer" of a website.
-   level: 'practised' | 'familiar' | 'learning'
-   These are honest defaults based on what you told me.
-   Please review the ones marked VERIFY and adjust.
+   SKILLS: the technologies I actually use, shown as one set.
+   No levels, no percentages, no categories.
+   token: a tiny piece of code that "signs" the technology
+   use:   one line on what I use it for
+   Add or remove entries freely; the grid adapts.
    ========================================================= */
 
-export const skillGroups = [
-  {
-    name: 'Frontend',
-    note: 'the structure and finish',
-    items: [
-      { name: 'HTML5', level: 'practised' },
-      { name: 'CSS3', level: 'practised' },
-      { name: 'JavaScript', level: 'practised' },
-      { name: 'Bootstrap', level: 'familiar' }, // VERIFY
-      { name: 'React', level: 'learning' },
-    ],
-  },
-  {
-    name: 'CMS & Platforms',
-    note: 'where clients manage content',
-    items: [
-      { name: 'WordPress', level: 'practised' },
-      { name: 'Elementor', level: 'familiar' }, // VERIFY
-      { name: 'Framer', level: 'practised' },
-      { name: 'Shopify', level: 'familiar' }, // VERIFY
-    ],
-  },
-  {
-    name: 'Backend',
-    note: 'logic behind the page',
-    items: [{ name: 'PHP', level: 'practised' }],
-  },
-  {
-    name: 'Creative Development',
-    note: 'motion and 3D',
-    items: [
-      { name: 'GSAP', level: 'learning' },
-      { name: 'Three.js', level: 'learning' },
-      { name: 'React Three Fiber', level: 'learning' },
-    ],
-  },
+export const skills = [
+  { name: 'HTML5', token: '<main>', use: 'Semantic, accessible page structure' },
+  { name: 'CSS3', token: 'display: grid', use: 'Layout, responsive design, motion' },
+  { name: 'JavaScript', token: '() => {}', use: 'Interaction and application logic' },
+  { name: 'React.js', token: '<App />', use: 'Component-based interfaces' },
+  { name: 'PHP', token: '<?php', use: 'Server-side logic and plugins' },
+  { name: 'WordPress', token: 'add_action()', use: 'Client websites and custom plugins' },
+  { name: 'Elementor', token: '[ section ]', use: 'Visual page building for clients' },
+  { name: 'Bootstrap', token: '.col-md-6', use: 'Responsive grids and UI components' },
+  { name: 'Framer', token: 'Frame', use: 'Marketing sites and interactions' },
+  { name: 'SQL / PostgreSQL', token: 'SELECT *', use: 'Queries, schemas and relations' },
 ];
-
-export const levelLabels = {
-  practised: 'Practised',
-  familiar: 'Familiar',
-  learning: 'Learning',
-};
