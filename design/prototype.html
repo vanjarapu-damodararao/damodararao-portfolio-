@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype: Hero, Skills, LeadPilot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#ECE7DC;--paper-2:#E2DCCF;--paper-hi:#F4F0E7;--ink:#16181D;--graphite:#5C6068;
+  --line:rgba(22,24,29,.14);--survey:#FF4F1A;--survey-deep:#B8360B;--blueprint:#1B2A4A;
+  --display:"Archivo",system-ui,sans-serif;--serif:"Instrument Serif",Georgia,serif;--mono:"JetBrains Mono",ui-monospace,monospace;
+  --g:clamp(16px,4vw,56px);--ease:cubic-bezier(.2,.7,.1,1);
+  /* LeadPilot product tokens (its own identity) */
+  --lp-canvas:#F6F5F1;--lp-line:#E6E3DC;--lp-navy:#1B2A4A;--lp-ok:#2F7D4F;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font:17px/1.6 var(--display);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.wrap{max-width:1440px;margin:0 auto;padding:0 var(--g)}
+.serif{font-family:var(--serif);font-style:italic;font-weight:400}
+.mono{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.tag{display:inline-block;font:500 11px var(--mono);letter-spacing:.05em;text-transform:uppercase;border:1px solid currentColor;padding:2px 7px}
+a{color:inherit}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:13px 20px;border:1.5px solid var(--ink);font:600 15px var(--display);text-decoration:none;color:var(--ink);background:transparent}
+.btn.solid{background:var(--ink);color:var(--paper)}
+.btn.ghost{border-style:dashed;color:var(--graphite);border-color:var(--graphite)}
+.sec-label{display:flex;gap:12px;align-items:center;margin-bottom:18px}
+.sec-label b{color:var(--survey-deep);font:500 12px var(--mono)}
+.sec-label span{font-size:13px;font-weight:600}
+.sec-label i{width:40px;height:1px;background:var(--graphite)}
+h2.big{font-stretch:118%;font-weight:800;text-transform:uppercase;font-size:clamp(38px,5.6vw,80px);line-height:.95;letter-spacing:-.01em}
+h2.big .serif{text-transform:none;font-size:1.05em}
+
+/* proto ribbon */
+.ribbon{background:var(--ink);color:var(--paper);font-size:12px;text-align:center;padding:7px 12px}
+.ribbon b{color:var(--survey)}
+
+/* ================= HERO ================= */
+.hero{position:relative;border-bottom:1px solid var(--ink);overflow:hidden;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:96px 96px}
+.hero-in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;align-items:center;min-height:700px;padding-top:48px;padding-bottom:40px}
+.eyebrow{display:flex;gap:10px;align-items:baseline;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.eyebrow::before{content:"";flex:0 0 22px;height:1.5px;background:var(--survey);transform:translateY(-4px)}
+.hero h1{font-family:var(--serif);font-style:italic;font-weight:400;font-size:clamp(40px,4.4vw,66px);line-height:1;margin:20px 0 18px;letter-spacing:-.01em}
+.hero h1 b{font-family:var(--display);font-style:normal;font-weight:800;font-stretch:115%;font-size:.78em;letter-spacing:-.02em}
+.hero .lede{color:var(--graphite);max-width:44ch}
+.hero .ctas{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.proof{display:grid;grid-template-columns:repeat(3,auto);gap:0;margin-top:36px;border:1px solid var(--ink);width:max-content;max-width:100%;background:var(--paper)}
+.proof div{padding:10px 14px;border-left:1px solid var(--ink);font-size:14px;line-height:1.3}
+.proof div:first-child{border-left:0}
+.proof small{display:block;font:500 10.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--graphite);margin-bottom:3px}
+.proof .live{color:var(--survey-deep);font-weight:700}
+.name{font-stretch:125%;font-weight:900;text-transform:uppercase;font-size:clamp(56px,10vw,170px);line-height:.8;letter-spacing:-.02em;padding:0 var(--g) 10px;white-space:nowrap}
+.name span{-webkit-text-stroke:1.5px var(--ink);color:transparent}
+
+/* the stack illustration */
+.stack{position:relative}
+.stack svg{width:100%;height:auto;display:block;overflow:visible}
+.stack .lbl{font-family:var(--display);font-weight:700;font-size:13px;fill:var(--ink)}
+.stack .sub{font-family:var(--serif);font-style:italic;font-size:15px;fill:var(--graphite)}
+.stack .code{font-family:var(--mono);font-size:10px;fill:var(--survey-deep)}
+.stack .plate{fill:var(--paper-hi);stroke:var(--ink);stroke-width:1.2}
+.stack .side{fill:#d6cfbf;stroke:var(--ink);stroke-width:1.2}
+.stack .front{fill:#e6e0d3;stroke:var(--ink);stroke-width:1.2}
+.stack .wire{fill:none;stroke:var(--graphite);stroke-dasharray:5 4;stroke-width:1}
+.stack .flow{fill:none;stroke:var(--survey);stroke-width:1.2;stroke-dasharray:4 4}
+.stack .pkt{fill:var(--survey)}
+.stack .grp:hover .plate{fill:#FFF3EC;stroke:var(--survey)}
+.stack .grp{cursor:pointer}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--graphite);margin-top:6px;justify-content:flex-end}
+.legend i{display:inline-block;width:9px;height:9px;background:var(--survey);margin-right:6px}
+
+/* ================= SKILLS ================= */
+.skills{padding:clamp(80px,10vw,150px) 0;border-bottom:1px solid var(--line)}
+.sk-intro{display:grid;grid-template-columns:1.2fr 1fr;gap:32px;align-items:end;margin-bottom:48px}
+.sk-intro p{color:var(--graphite);max-width:46ch}
+.scale-key{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--ink);margin-bottom:28px}
+.scale-key div{padding:12px 14px;border-left:1px solid var(--ink);font-size:13.5px;line-height:1.35}
+.scale-key div:first-child{border-left:0}
+.scale-key b{display:flex;align-items:center;gap:8px;font-size:14px;margin-bottom:4px}
+.lv{display:inline-block;width:12px;height:12px;border:1.5px solid var(--ink);flex:0 0 12px}
+.lv.pro{background:var(--ink)}
+.lv.wk{background:linear-gradient(90deg,var(--ink) 50%,transparent 50%)}
+.lv.learn{background:repeating-linear-gradient(135deg,var(--ink) 0 1.5px,transparent 1.5px 4px)}
+.lv.explore{border-style:dashed}
+.ledger{border-top:1.5px solid var(--ink)}
+.layer{display:grid;grid-template-columns:220px 1fr;border-bottom:1px solid rgba(22,24,29,.22)}
+.layer-h{padding:22px 16px 22px 0}
+.layer-h .mono{color:var(--survey-deep)}
+.layer-h h3{font-stretch:112%;font-weight:750;font-size:21px;line-height:1.1;margin-top:6px}
+.layer-h p{font-family:var(--serif);font-style:italic;color:var(--graphite);font-size:17px}
+.rows{display:grid}
+.row{display:grid;grid-template-columns:minmax(150px,1.1fr) 260px minmax(0,1.6fr);gap:18px;align-items:center;padding:13px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row .nm{font-weight:650;font-size:17px}
+.track{display:grid;grid-template-columns:repeat(4,1fr);position:relative;height:22px;align-items:center}
+.track::before{content:"";position:absolute;left:6px;right:6px;top:50%;height:1px;background:var(--line)}
+.track span{position:relative;justify-self:center;width:7px;height:7px;border-radius:50%;background:var(--paper);border:1px solid rgba(22,24,29,.3)}
+.track span.on{width:16px;height:16px;border-radius:0;border:1.5px solid var(--ink)}
+.track span.on.pro{background:var(--ink)}
+.track span.on.wk{background:linear-gradient(90deg,var(--ink) 50%,var(--paper) 50%)}
+.track span.on.learn{background:repeating-linear-gradient(135deg,var(--ink) 0 1.5px,var(--paper) 1.5px 4px)}
+.track span.on.explore{border-style:dashed}
+.row .lvl{font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.04em;color:var(--graphite);display:none}
+.row .pf{font-size:14.5px;color:#2c2f35}
+.row .pf em{font-family:var(--serif);font-size:16px;color:var(--graphite)}
+.row .pf b{font-weight:600}
+.scale-head{display:grid;grid-template-columns:220px minmax(150px,1.1fr) 260px minmax(0,1.6fr);gap:0 18px;padding:0 0 8px}
+.scale-head div:nth-child(3){display:grid;grid-template-columns:repeat(4,1fr);text-align:center}
+.scale-head small{font:500 10px var(--mono);text-transform:uppercase;color:var(--graphite);letter-spacing:.04em}
+
+/* ================= LEADPILOT CASE STUDY ================= */
+.work{padding:clamp(80px,10vw,150px) 0;background:var(--paper-hi);border-bottom:1px solid var(--ink)}
+.sheet{border:1.5px solid var(--ink);background:var(--paper)}
+.sheet-top{display:grid;grid-template-columns:auto 1fr auto;gap:20px;align-items:center;padding:18px 22px;border-bottom:1px solid var(--ink)}
+.lp-brand{display:flex;align-items:center;gap:12px}
+.lp-brand strong{font-size:24px;letter-spacing:-.02em}
+.lp-brand small{display:block;font-size:13px;color:var(--graphite);font-weight:500;letter-spacing:0}
+.status{display:inline-flex;align-items:center;gap:8px;font:500 12px var(--mono);text-transform:uppercase;letter-spacing:.04em;border:1px solid var(--ink);padding:5px 10px;background:var(--paper-hi)}
+.status i{width:8px;height:8px;border-radius:50%;background:var(--survey)}
+.sheet-no{font:500 12px var(--mono);color:var(--graphite);text-align:right}
+.showcase{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);border-bottom:1px solid var(--ink)}
+.stage{position:relative;padding:36px 28px 44px;border-right:1px solid var(--ink);background:
+  linear-gradient(var(--line) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/24px 24px,var(--paper-2)}
+.shot{background:var(--lp-canvas);border:1px solid var(--ink);box-shadow:10px 10px 0 rgba(22,24,29,.12);overflow:hidden}
+.shot .bar{height:26px;background:var(--ink);display:flex;align-items:center;gap:6px;padding:0 10px}
+.shot .bar i{width:8px;height:8px;border-radius:50%;background:#3a3d44}.shot .bar i:first-child{background:var(--survey)}
+.shot .bar span{margin-left:12px;font:10px var(--mono);color:#b9b4a9}
+/* the drawn dashboard */
+.app{display:grid;grid-template-columns:120px 1fr;min-height:330px;font-size:10px}
+.app aside{background:#fff;border-right:1px solid var(--lp-line);padding:12px 10px;display:grid;align-content:start;gap:7px}
+.app aside .lg{display:flex;align-items:center;gap:6px;font-weight:700;font-size:11px;margin-bottom:8px}
+.app aside .lg i{width:14px;height:14px;background:var(--lp-navy);border-radius:3px;position:relative}
+.app aside .lg i::after{content:"";position:absolute;right:2px;top:2px;width:3px;height:3px;background:var(--survey)}
+.app aside span{height:7px;background:#EDEBE6;border-radius:2px}
+.app aside span.on{background:var(--lp-navy);width:80%}
+.app main{padding:14px;display:grid;gap:10px;align-content:start}
+.app .hd{display:flex;justify-content:space-between;align-items:center}
+.app .hd b{font-size:13px}
+.app .hd em{font-style:normal;background:var(--lp-navy);color:#fff;padding:3px 8px;border-radius:3px;font-size:9px}
+.pipe{display:grid;grid-template-columns:3fr 2.2fr 1.6fr 1.1fr 1.4fr;height:34px;border-radius:3px;overflow:hidden}
+.pipe div{display:flex;align-items:flex-end;padding:3px 5px;color:#fff;font-size:8.5px}
+.app .two{display:grid;grid-template-columns:1.4fr 1fr;gap:10px}
+.card{background:#fff;border:1px solid var(--lp-line);border-radius:4px;padding:9px}
+.card b{display:block;font-size:9.5px;margin-bottom:6px}
+.chart{height:70px;display:flex;align-items:flex-end;gap:5px}
+.chart span{flex:1;background:#AEB9D0;border-radius:2px 2px 0 0}
+.chart span:nth-child(4n){background:var(--lp-navy)}
+.li{display:grid;grid-template-columns:14px 1fr auto;gap:6px;align-items:center;padding:4px 0;border-top:1px solid #F0EEE9}
+.li i{width:14px;height:14px;border-radius:50%;background:#E2DCCF}
+.li span{height:5px;background:#E6E3DC;border-radius:2px}
+.li em{font-style:normal;font-size:8px;padding:1px 5px;border-radius:2px;background:#EEF0F5;color:var(--lp-navy)}
+.li em.hot{background:#FFF1EB;color:#C93A0E}
+/* overlapping detail + wp panel */
+.float{position:absolute;background:#fff;border:1px solid var(--ink);box-shadow:8px 8px 0 rgba(22,24,29,.12);font-size:10px}
+.f-detail{right:-14px;bottom:-22px;width:42%;padding:10px}
+.f-detail b{font-size:11px;display:block}
+.f-detail .steps{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin:8px 0}
+.f-detail .steps i{height:5px;background:var(--lp-navy)}.f-detail .steps i.off{background:#E6E3DC}
+.f-detail p{color:#5C6068;line-height:1.4}
+.f-wp{left:-12px;top:62%;width:34%;padding:9px}
+.f-wp .row2{display:flex;justify-content:space-between;align-items:center;margin-top:5px}
+.f-wp .ok{color:var(--lp-ok);font-weight:700}
+.caption{position:absolute;left:28px;top:12px;font:500 10.5px var(--mono);color:var(--graphite);text-transform:uppercase;letter-spacing:.04em}
+.story{padding:28px 26px;display:grid;align-content:start;gap:20px}
+.story h3{font-stretch:115%;font-weight:800;font-size:clamp(26px,2.6vw,38px);line-height:1.02;text-transform:uppercase}
+.story h3 .serif{text-transform:none}
+.story p{color:#2c2f35;font-size:16px}
+.story dl{display:grid;grid-template-columns:110px 1fr;gap:10px 14px;font-size:15px;border-top:1px solid var(--line);padding-top:16px}
+.story dt{font:500 11px var(--mono);text-transform:uppercase;color:var(--graphite);padding-top:3px}
+.story .ctas{display:flex;flex-wrap:wrap;gap:10px}
+.btn[aria-disabled="true"]{opacity:.55;pointer-events:none}
+/* architecture strip */
+.arch{padding:26px 22px;border-bottom:1px solid var(--ink)}
+.arch-h{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+.arch-h h4{font-size:17px}
+.arch-h .key{display:flex;gap:18px;font-size:13px;color:var(--graphite)}
+.arch-h .key span::before{content:"";display:inline-block;width:22px;height:0;border-top:1.5px solid var(--ink);margin-right:7px;vertical-align:middle}
+.arch-h .key span.pl::before{border-top-style:dashed;border-color:var(--graphite)}
+.nodes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:stretch;gap:0}
+.node{border:1.5px solid var(--ink);background:var(--paper-hi);padding:12px;position:relative}
+.node+.node{margin-left:34px}
+.node+.node::before{content:"";position:absolute;left:-35px;top:50%;width:34px;border-top:1.5px solid var(--ink)}
+.node+.node::after{content:"";position:absolute;left:-8px;top:calc(50% - 4px);border:4px solid transparent;border-left:7px solid var(--ink)}
+.node.planned{border-style:dashed;border-color:var(--graphite);background:transparent;color:var(--graphite)}
+.node.planned::before{border-top-style:dashed;border-color:var(--graphite)}
+.node small{display:block;font:500 10.5px var(--mono);text-transform:uppercase;color:var(--survey-deep);letter-spacing:.04em}
+.node.planned small{color:var(--graphite)}
+.node b{display:block;font-size:15px;margin:3px 0}
+.node p{font-size:13px;line-height:1.35;color:var(--graphite)}
+/* feature ledger */
+.feat{display:grid;grid-template-columns:repeat(2,1fr)}
+.feat li{list-style:none;display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:center;padding:12px 22px;border-bottom:1px solid var(--line);font-size:15px}
+.feat li:nth-child(odd){border-right:1px solid var(--line)}
+.feat li .n{font:500 11px var(--mono);color:var(--graphite)}
+.st{font:500 10.5px var(--mono);text-transform:uppercase;padding:3px 7px;border:1px solid;white-space:nowrap}
+.st.done{color:var(--lp-ok)}
+.st.part{color:var(--survey-deep)}
+.st.plan{color:var(--graphite);border-style:dashed}
+.sheet-foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:12px 22px;font:500 11px var(--mono);color:var(--graphite);text-transform:uppercase}
+.after{margin-top:22px;font-size:14px;color:var(--graphite)}
+
+/* ================= RESPONSIVE ================= */
+@media (max-width:1100px){
+  .hero-in{grid-template-columns:1fr;min-height:0}
+  .stack{max-width:680px;margin:0 auto;width:100%}
+  .layer{grid-template-columns:1fr}
+  .layer-h{padding-bottom:4px}
+  .scale-head{grid-template-columns:minmax(150px,1.1fr) 260px minmax(0,1.6fr)}
+  .scale-head div:first-child{display:none}
+  .showcase{grid-template-columns:1fr}
+  .stage{border-right:0;border-bottom:1px solid var(--ink)}
+  .nodes{grid-template-columns:1fr;gap:26px}
+  .node+.node{margin-left:0}
+  .node+.node::before{left:24px;top:-27px;width:0;height:26px;border-top:0;border-left:1.5px solid var(--ink)}
+  .node+.node::after{left:20px;top:-8px;border:4px solid transparent;border-top:7px solid var(--ink)}
+  .node.planned::before{border-left-style:dashed;border-color:var(--graphite)}
+}
+@media (max-width:760px){
+  body{font-size:16px}
+  .hero-in{padding-top:28px;gap:8px}
+  .stack{order:-1;margin:0 -8px}
+  .legend{justify-content:flex-start}
+  .proof{grid-template-columns:1fr;width:100%}
+  .proof div{border-left:0;border-top:1px solid var(--ink)}
+  .proof div:first-child{border-top:0}
+  .hero .ctas .btn{flex:1 1 100%;justify-content:center}
+  .name{white-space:normal;font-size:19vw;line-height:.82}
+  .name span{display:block}
+  .sk-intro{grid-template-columns:1fr}
+  .scale-key{grid-template-columns:1fr 1fr}
+  .scale-key div:nth-child(3){border-left:0}
+  .scale-key div:nth-child(n+3){border-top:1px solid var(--ink)}
+  .scale-head{display:none}
+  .row{grid-template-columns:1fr auto;gap:4px 12px}
+  .row .track{display:none}
+  .row .lvl{display:inline-flex;align-items:center;gap:6px}
+  .row .pf{grid-column:1/-1}
+  .sheet-top{grid-template-columns:1fr;gap:10px}
+  .sheet-no{text-align:left}
+  .stage{padding:20px 14px 70px}
+  .app{grid-template-columns:1fr}
+  .app aside{display:none}
+  .f-detail{width:62%;right:8px;bottom:-30px}
+  .f-wp{display:none}
+  .caption{left:14px;top:6px}
+  .stage{padding-top:30px}
+  .feat{grid-template-columns:1fr}
+  .feat li:nth-child(odd){border-right:0}
+  .feat li{padding:12px 16px;grid-template-columns:24px minmax(0,1fr);row-gap:6px}
+  .feat li .st{grid-column:2;justify-self:start;white-space:normal}
+  .story dl{grid-template-columns:1fr;gap:2px}
+  .story dd{margin-bottom:8px}
+}
+</style>
+</head>
+<body>
+<p class="ribbon">Design prototype · <b>not the live site</b> · hero, skills and LeadPilot sections only</p>
+
+<!-- ================= HERO ================= -->
+<section class="hero" aria-label="Introduction">
+  <div class="wrap hero-in">
+    <div class="copy">
+      <p class="eyebrow">Creative Web Developer · React &amp; Full-Stack JavaScript</p>
+      <h1>I build websites and web apps, <b>from the first pixel to the database.</b></h1>
+      <p class="lede">2+ years shipping client websites and business applications with React, PHP/Laravel and WordPress. Now building full-stack products with JavaScript and SQL, like LeadPilot, a CRM that turns website enquiries into leads.</p>
+      <div class="ctas">
+        <a class="btn solid" href="#work">Read the LeadPilot case study ↗</a>
+        <a class="btn" href="#">Download CV</a>
+      </div>
+      <div class="proof">
+        <div><small>Now</small>Web Developer · The Go-To Guy!</div>
+        <div><small>Before</small>Software Developer · Bigapple Lifestyle</div>
+        <div><small>Shipping</small><span class="live">● LeadPilot (live beta)</span></div>
+      </div>
+    </div>
+
+    <div class="stack" aria-hidden="true">
+      <svg viewBox="-40 -40 760 600" id="stackSvg"></svg>
+      <p class="legend"><span><i></i>A real enquiry travelling through the stack</span><span>Hover a layer → its skills</span></p>
+    </div>
+  </div>
+  <p class="name" aria-hidden="true">Damodara <span>Rao</span></p>
+</section>
+
+<!-- ================= SKILLS ================= -->
+<section class="skills" id="skills">
+  <div class="wrap">
+    <div class="sk-intro">
+      <div>
+        <div class="sec-label"><b>05</b><span>Skills &amp; technologies</span><i></i></div>
+        <h2 class="big">The stack, <span class="serif">honestly.</span></h2>
+      </div>
+      <p>Grouped by where they sit in a web product, from what the visitor sees down to the data. Each skill shows how deep my experience goes and <b>where I've actually used it</b>.</p>
+    </div>
+
+    <div class="scale-key">
+      <div><b><span class="lv pro"></span>Professional</b>Used in paid work, in production.</div>
+      <div><b><span class="lv wk"></span>Working knowledge</b>Built real things with it, outside a job.</div>
+      <div><b><span class="lv learn"></span>Currently learning</b>Studying and building practice projects.</div>
+      <div><b><span class="lv explore"></span>Exploring</b>Tried it, next on the list.</div>
+    </div>
+
+    <div class="scale-head"><div></div><div></div><div><small>Pro</small><small>Working</small><small>Learning</small><small>Exploring</small></div><div><small>Where I've used it</small></div></div>
+    <div class="ledger" id="ledger"></div>
+  </div>
+</section>
+
+<!-- ================= LEADPILOT ================= -->
+<section class="work" id="work">
+  <div class="wrap">
+    <div class="sec-label"><b>04</b><span>Selected work</span><i></i></div>
+    <h2 class="big" style="margin-bottom:40px">Selected <span class="serif">work.</span></h2>
+
+    <article class="sheet" aria-labelledby="lp-title">
+      <header class="sheet-top">
+        <div class="lp-brand">
+          <svg width="40" height="40" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#1B2A4A"/><path d="M9 22V10h3v9.4h7V22z" fill="#F6F5F1"/><rect x="20.5" y="9.5" width="3" height="3" fill="#FF4F1A"/></svg>
+          <div><strong id="lp-title">LeadPilot</strong><small>Full-Stack CRM &amp; WordPress Lead Automation</small></div>
+        </div>
+        <div><span class="status"><i></i>In active development · live beta</span></div>
+        <div class="sheet-no">Project 01 · 2026 · Solo build</div>
+      </header>
+
+      <div class="showcase">
+        <div class="stage">
+          <div class="shot">
+            <div class="bar"><i></i><i></i><i></i><span>leadpilot · dashboard</span></div>
+            <div class="app">
+              <aside><span class="lg"><i></i>LeadPilot</span><span class="on"></span><span></span><span></span><span></span><span></span></aside>
+              <main>
+                <div class="hd"><b>Good morning</b><em>+ Add lead</em></div>
+                <div class="pipe"><div style="background:#AEB9D0">New</div><div style="background:#8394B8">Contacted</div><div style="background:#5A6E99">Qualified</div><div style="background:#2E4270">Proposal</div><div style="background:#2F7D4F">Won</div></div>
+                <div class="two">
+                  <div class="card"><b>Enquiries per week</b><div class="chart"><span style="height:40%"></span><span style="height:55%"></span><span style="height:35%"></span><span style="height:70%"></span><span style="height:50%"></span><span style="height:65%"></span><span style="height:45%"></span><span style="height:85%"></span></div></div>
+                  <div class="card"><b>Follow-ups today</b>
+                    <div class="li"><i></i><span></span><em class="hot">Due</em></div>
+                    <div class="li"><i></i><span></span><em>Qualified</em></div>
+                    <div class="li"><i></i><span></span><em>New</em></div>
+                  </div>
+                </div>
+              </main>
+            </div>
+          </div>
+          <div class="float f-wp"><b>WordPress</b><div class="row2"><span>yoursite.com</span><span class="ok">● Connected</span></div><div class="row2"><span>Contact Form 7</span><span>→ LeadPilot</span></div></div>
+          <div class="float f-detail"><b>Lead · Website redesign enquiry</b><div class="steps"><i></i><i></i><i></i><i class="off"></i><i class="off"></i></div><p>Arrived from the WordPress contact form · follow-up Thu 10:00 · 2 notes</p></div>
+          <p class="caption">Illustration · final version uses real screenshots of a demo workspace</p>
+        </div>
+
+        <div class="story">
+          <h3>Website enquiries <span class="serif">shouldn't get lost in an inbox.</span></h3>
+          <p>Freelancers and small agencies get leads from contact forms, then lose track of them in email. LeadPilot is a CRM I'm designing and building on my own. It catches every WordPress form submission, turns it into a lead, and helps you follow it up until it's won or lost.</p>
+          <dl>
+            <dt>Problem</dt><dd>Enquiries spread across inboxes, with no status, owner or follow-up date.</dd>
+            <dt>Solution</dt><dd>A custom PHP plugin sends form entries to a shared, real-time lead pipeline.</dd>
+            <dt>My role</dt><dd>Product design, React frontend, SQL schema and security rules, the WordPress plugin.</dd>
+            <dt>Stack</dt><dd>React · React Router · PostgreSQL (Supabase) · SQL · PHP · WordPress hooks</dd>
+          </dl>
+          <div class="ctas">
+            <a class="btn solid" href="#">Live demo ↗</a>
+            <a class="btn ghost" aria-disabled="true">GitHub · soon</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="arch">
+        <div class="arch-h"><h4>How an enquiry travels</h4><div class="key"><span>Built</span><span class="pl">Planned</span></div></div>
+        <div class="nodes">
+          <div class="node"><small>01 · Website</small><b>WordPress form</b><p>CF7, WPForms, Elementor, Gravity Forms</p></div>
+          <div class="node"><small>02 · PHP</small><b>LeadPilot Connector</b><p>Custom plugin, v1.1.2. Hooks into form submissions.</p></div>
+          <div class="node planned"><small>03 · Planned</small><b>Node.js + Express API</b><p>REST layer for validation, email jobs and webhooks</p></div>
+          <div class="node"><small>04 · Data</small><b>PostgreSQL</b><p>SQL schema, row-level security, triggers that write the activity log</p></div>
+          <div class="node"><small>05 · Interface</small><b>React dashboard</b><p>Pipeline, lead details, notes, live updates</p></div>
+        </div>
+      </div>
+
+      <ul class="feat" id="feat"></ul>
+      <footer class="sheet-foot"><span>Status checked: Nov 2026</span><span>No fake users, revenue or metrics. This is a real build in progress</span></footer>
+    </article>
+    <p class="after">Your other projects stay below, exactly as they are now.</p>
+  </div>
+</section>
+
+<script>
+/* ---------- hero stack illustration (design preview; the real one is Three.js) ---------- */
+const ISO=(x,y,z)=>[(x-y)*0.866,(x+y)*0.5-z];
+const P=a=>a.map(p=>ISO(...p).map(n=>n.toFixed(1)).join(',')).join(' ');
+const W=300,D=200,T=10;
+function slab(z,cls=''){ // top + two sides
+  return `<polygon class="front" points="${P([[0,D,z],[W,D,z],[W,D,z-T],[0,D,z-T]])}"/>`+
+         `<polygon class="side" points="${P([[W,0,z],[W,D,z],[W,D,z-T],[W,0,z-T]])}"/>`+
+         `<polygon class="plate ${cls}" points="${P([[0,0,z],[W,0,z],[W,D,z],[0,D,z]])}"/>`;
+}
+const r=(x,y,w,d,z,a)=>`<polygon points="${P([[x,y,z],[x+w,y,z],[x+w,y+d,z],[x,y+d,z]])}" ${a}/>`;
+const L=[
+  {z:300,t:'01 Interface',s:'React · Next.js',c:'<LeadTable /> <Pipeline />',draw:z=>r(14,14,272,26,z,'fill="#16181D"')+r(14,52,170,134,z,'fill="#E2DCCF" stroke="#16181D" stroke-width=".8"')+r(196,52,90,60,z,'fill="#FF4F1A"')+r(196,124,90,62,z,'fill="none" stroke="#16181D" stroke-width=".8"')},
+  {z:195,t:'02 API',s:'Node · Express · PHP',c:'POST /leads → 201',draw:z=>[0,1,2,3].map(i=>r(20+i*70,30,52,140,z,'fill="none" stroke="#5C6068" stroke-dasharray="5 4"')).join('')+r(20,90,262,18,z,'fill="#16181D"')},
+  {z:90,t:'03 Data',s:'SQL · PostgreSQL',c:'select * from leads',draw:z=>[0,1,2,3,4].map(i=>r(20,22+i*32,260,22,z,`fill="${i==0?'#16181D':'#E2DCCF'}" stroke="#16181D" stroke-width=".6"`)).join('')},
+];
+let s='<defs><path id="route" d="'+(()=>{const a=ISO(-130,100,40),b=ISO(150,100,90),c=ISO(150,100,195),d=ISO(150,100,300);return `M${a} L${b} L${c} L${d}`})()+'"/></defs>';
+// side plate: WordPress site (the integration)
+const wz=40, wx=-280;
+s+=`<g class="grp"><polygon class="front" points="${P([[wx,40,wz],[wx+150,40,wz],[wx+150,40,wz-T],[wx,40,wz-T]].map(([x,y,z])=>[x,y+120,z]))}"/>`;
+s+=`<polygon class="plate" points="${P([[wx,40,wz],[wx+150,40,wz],[wx+150,160,wz],[wx,160,wz]])}"/>`;
+s+=r(wx+10,52,130,14,wz,'fill="#16181D"')+r(wx+10,76,80,70,wz,'class="wire"')+r(wx+98,76,42,24,wz,'fill="#FF4F1A"');
+const [lx,ly]=ISO(wx,40,wz);s+=`<text class="lbl" x="${lx-10}" y="${ly-30}">04 Website &amp; CMS</text><text class="sub" x="${lx-10}" y="${ly-12}">WordPress · PHP plugin</text></g>`;
+// flow line
+s+=`<use href="#route" class="flow"/>`;
+L.slice().reverse().forEach(l=>{
+  s+=`<g class="grp">${slab(l.z)}${l.draw(l.z)}`;
+  const [x,y]=ISO(W,0,l.z);
+  s+=`<line x1="${x+4}" y1="${y}" x2="${x+40}" y2="${y}" stroke="#16181D"/><circle cx="${x+4}" cy="${y}" r="3.5" fill="#ECE7DC" stroke="#16181D" stroke-width="1.4"/>`;
+  s+=`<text class="lbl" x="${x+46}" y="${y-4}">${l.t}</text><text class="sub" x="${x+46}" y="${y+14}">${l.s}</text><text class="code" x="${x+46}" y="${y+30}">${l.c}</text></g>`;
+});
+// packets
+[0,1.4,2.8].forEach(d=>s+=`<rect class="pkt" x="-5" y="-5" width="10" height="10"><animateMotion dur="4.2s" begin="${d}s" repeatCount="indefinite" rotate="0"><mpath href="#route"/></animateMotion></rect>`);
+// dimension
+const [d0x,d0y]=ISO(-40,D+40,0),[d1x,d1y]=ISO(-40,D+40,320);
+s+=`<line x1="${d0x}" y1="${d0y}" x2="${d1x}" y2="${d1y}" stroke="#FF4F1A"/><line x1="${d0x-6}" y1="${d0y}" x2="${d0x+6}" y2="${d0y}" stroke="#FF4F1A"/><line x1="${d1x-6}" y1="${d1y}" x2="${d1x+6}" y2="${d1y}" stroke="#FF4F1A"/>`;
+const svg=document.getElementById('stackSvg');svg.innerHTML=s;
+const bb=svg.getBBox();svg.setAttribute('viewBox',`${bb.x-10} ${bb.y-10} ${bb.width+20} ${bb.height+20}`);
+
+/* ---------- skills ledger ---------- */
+const LV={pro:['Professional',0],wk:['Working knowledge',1],learn:['Currently learning',2],explore:['Exploring',3]};
+const LAYERS=[
+  ['01','Interface','what people see',[
+    ['HTML5 & CSS3','pro','Every client site at <b>The Go-To Guy!</b> and <b>Bigapple</b>'],
+    ['JavaScript (ES6+)','pro','Daily, at work · this portfolio · LeadPilot'],
+    ['React.js','pro','Web apps at <b>Bigapple</b> · <b>LeadPilot</b> dashboard'],
+    ['Next.js','learn','<em>Practice projects. Not used in production yet</em>'],
+    ['Bootstrap','pro','Client and internal projects'],
+  ]],
+  ['02','API & server','the logic behind it',[
+    ['PHP','pro','Backend work at <b>Bigapple</b> · LeadPilot WordPress plugin'],
+    ['Laravel','pro','REST APIs and role-based user management at <b>Bigapple</b>'],
+    ['REST APIs','pro','Built and tested with Postman at work'],
+    ['Node.js','learn','<em>Learning; planned for the LeadPilot API</em>'],
+    ['Express.js','learn','<em>Learning; planned for the LeadPilot API</em>'],
+  ]],
+  ['03','Data','where it\'s stored',[
+    ['SQL · MySQL / MSSQL','pro','Laravel apps and ERP modules at <b>Bigapple</b>'],
+    ['PostgreSQL','wk','<b>LeadPilot</b>: schema, row-level security, triggers'],
+  ]],
+  ['04','Websites & CMS','where clients edit',[
+    ['WordPress','pro','Client websites at <b>The Go-To Guy!</b>'],
+    ['Elementor','pro','Client page builds'],
+    ['Framer','pro','Marketing sites'],
+    ['Webflow','pro','Client websites at <b>The Go-To Guy!</b>'],
+    ['Shopify','explore','<em>Store setup and theme basics</em>'],
+  ]],
+  ['05','Creative','motion &amp; 3D',[
+    ['GSAP','wk','Scroll animation on this portfolio'],
+    ['Three.js · React Three Fiber','wk','The 3D stack at the top of this page'],
+  ]],
+];
+document.getElementById('ledger').innerHTML=LAYERS.map(([n,t,s,rows])=>`
+  <div class="layer"><div class="layer-h"><span class="mono">${n}</span><h3>${t}</h3><p>${s}</p></div>
+  <div class="rows">${rows.map(([nm,l,pf])=>`<div class="row"><span class="nm">${nm}</span>
+    <span class="track" aria-label="${LV[l][0]}">${[0,1,2,3].map(i=>`<span class="${i===LV[l][1]?'on '+l:''}"></span>`).join('')}</span>
+    <span class="lvl"><span class="lv ${l}"></span>${LV[l][0]}</span>
+    <span class="pf">${pf}</span></div>`).join('')}</div></div>`).join('');
+
+/* ---------- LeadPilot feature ledger: honest status ---------- */
+const F=[
+  ['Lead collection from websites','done','Built'],
+  ['Multi-step enquiry forms','plan','Planned'],
+  ['Customer management','done','Built'],
+  ['Lead status tracking','done','Built'],
+  ['Search and filtering','done','Built'],
+  ['Internal notes','done','Built'],
+  ['Follow-up scheduling','part','Dates built · reminders planned'],
+  ['Email notifications','part','Email history built · auto-alerts planned'],
+  ['Dashboard analytics','done','Built'],
+  ['WordPress integration','done','Built · plugin v1.1.2'],
+];
+document.getElementById('feat').innerHTML=F.map(([t,c,l],i)=>`<li><span class="n">${String(i+1).padStart(2,'0')}</span><span>${t}</span><span class="st ${c}">${l}</span></li>`).join('');
+</script>
+</body>
+</html>
