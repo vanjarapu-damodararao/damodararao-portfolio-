@@ -174,7 +174,7 @@ export default function Hero() {
         </p>
         <p className="desc">{site.intro}</p>
         <div className="ctas">
-          <Button href="#work" variant="solid" arrow="↗">View LeadPilot case study</Button>
+          <Button href="#work" variant="solid" arrow="↗">View my work</Button>
           <Button href="#contact">Contact me</Button>
           {site.resumeUrl ? (
             <a className="cv" href={site.resumeUrl} download>Résumé <small>PDF ↓</small></a>

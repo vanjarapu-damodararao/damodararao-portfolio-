@@ -49,7 +49,7 @@ export default function Projects() {
       <div className="wrap">
         <div className="work-head">
           <SectionHeading index="04" label="Selected work" id="work-h" title="Selected" accent="work." />
-          <p data-reveal>Real work only. Right now that’s LeadPilot, a product I’m designing and building end to end on my own.</p>
+          <p data-reveal>Real work only: products and websites I’ve built, each with its own case study.</p>
         </div>
 
         {featured.map((p, i) => <ProjectCard key={p.id} project={p} index={i} />)}

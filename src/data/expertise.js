@@ -8,7 +8,7 @@ export const expertise = [
   {
     title: 'Web Application Development',
     description:
-      'React interfaces backed by PHP and SQL: dashboards, CRMs and internal tools that teams use every day, like LeadPilot.',
+      'React interfaces backed by PHP and SQL: dashboards, CRMs and internal tools that teams use every day.',
     tech: ['React.js', 'PHP', 'SQL / PostgreSQL'],
     icon: 'app',
   },

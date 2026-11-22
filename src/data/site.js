@@ -11,11 +11,11 @@ export const site = {
   intro:
     '2+ years building client websites and business web applications with React, PHP and WordPress. Currently a Web Developer at The Go-To Guy!',
 
-  // Facts shown under the intro: who I work for, and the featured project
+  // Facts shown under the intro (keep these about you, not about one project)
   proof: [
     { label: 'Now', text: 'Web Developer, The Go-To Guy!' },
     { label: 'Before', text: 'Software Developer, Bigapple' },
-    { label: 'Featured', text: 'LeadPilot ↓', href: '#work' },
+    { label: 'Based in', text: 'Vizianagaram, India' },
   ],
 
   // Résumé PDF: put the file in /public (e.g. /Damodara-Rao-Resume.pdf) and set the path.

@@ -95,18 +95,18 @@ const DRAW = [
       }
       box(g, x, y, w, 96 + rows * 36, { stroke: INK });
     };
-    table(40, 40, 470, 'leads', ['id', 'name', 'status'], 7);
-    table(600, 40, 260, 'notes', ['id', 'lead_id'], 4);
-    // relation line: notes.lead_id → leads.id
+    table(40, 40, 470, 'users', ['id', 'name', 'email'], 7);
+    table(600, 40, 260, 'orders', ['id', 'user_id'], 4);
+    // relation line: orders.user_id → users.id
     g.setLineDash([10, 8]); g.strokeStyle = ORANGE; g.lineWidth = 3;
     g.beginPath(); g.moveTo(600, 150); g.lineTo(560, 150); g.lineTo(560, 470); g.lineTo(70, 470); g.lineTo(70, 380); g.stroke(); g.setLineDash([]);
-    text(g, 'select * from leads;', 600, 400, `500 22px ${FONT.m}`, INK);
+    text(g, 'select * from users;', 600, 400, `500 22px ${FONT.m}`, INK);
     caption(g, 'tables & relations');
   },
   // 02 API: endpoints and a JSON response
   (g) => {
     base(g);
-    const rows = [['GET', '/api/leads', '200'], ['POST', '/api/leads', '201'], ['PATCH', '/api/leads/:id', '200'], ['DELETE', '/api/leads/:id', '204']];
+    const rows = [['GET', '/api/orders', '200'], ['POST', '/api/orders', '201'], ['PATCH', '/api/orders/:id', '200'], ['DELETE', '/api/orders/:id', '204']];
     rows.forEach(([m, p, s], i) => {
       const y = 40 + i * 78;
       box(g, 40, y, 500, 62, { stroke: INK });
@@ -116,7 +116,7 @@ const DRAW = [
       text(g, s, 478, y + 40, `600 22px ${FONT.m}`, s.startsWith('2') ? '#2F7D4F' : DEEP);
     });
     box(g, 580, 40, 280, 300, { fill: INK, stroke: null });
-    ['{', '  "id": 1042,', '  "name": "Ana",', '  "status": "new"', '}'].forEach((l, i) =>
+    ['{', '  "id": 1042,', '  "name": "Ana",', '  "role": "admin"', '}'].forEach((l, i) =>
       text(g, l, 600, 92 + i * 46, `500 22px ${FONT.m}`, i === 0 || i === 4 ? ORANGE : PAPER));
     arrow(g, 540, 150, 578, 150, ORANGE);
     text(g, 'JSON', 600, 380, `600 22px ${FONT.m}`, DEEP);
@@ -127,11 +127,11 @@ const DRAW = [
     base(g);
     box(g, 40, 40, 520, 300, { fill: INK, stroke: null });
     [
-      ['function ', 'saveLead(form) {', ORANGE, PAPER],
-      ['  ', 'const lead = validate(form)', PAPER, PAPER],
-      ['  ', 'if (!lead.ok) return error()', PAPER, PAPER],
-      ['  ', 'await db.insert(lead)', PAPER, PAPER],
-      ['  ', 'notify(team, lead)', PAPER, PAPER],
+      ['function ', 'saveOrder(order) {', ORANGE, PAPER],
+      ['  ', 'const data = validate(order)', PAPER, PAPER],
+      ['  ', 'if (!data.ok) return error()', PAPER, PAPER],
+      ['  ', 'await db.insert(data)', PAPER, PAPER],
+      ['  ', 'notify(user, data)', PAPER, PAPER],
       ['', '}', ORANGE, ORANGE],
     ].forEach(([a, b, ca, cb], i) => {
       const y = 92 + i * 44;
@@ -162,8 +162,8 @@ const DRAW = [
     };
     comp(40, 40, 820, 70, '<Header />');
     comp(40, 130, 190, 360, '<Sidebar />');
-    comp(250, 130, 610, 90, '<Pipeline />');
-    comp(250, 240, 610, 250, '<LeadTable />');
+    comp(250, 130, 610, 90, '<Stats />');
+    comp(250, 240, 610, 250, '<DataTable />');
     for (let r = 0; r < 4; r++) {
       const y = 296 + r * 46;
       g.fillStyle = r % 2 ? PAPER2 : PAPER; g.fillRect(266, y, 578, 40);
@@ -187,11 +187,14 @@ const DRAW = [
     box(g, 0, 70, 180, 530, { fill: '#FFFFFF', stroke: null });
     g.fillStyle = NAVY; g.fillRect(24, 96, 28, 28); g.fillStyle = ORANGE; g.fillRect(44, 100, 6, 6);
     [150, 196, 242, 288].forEach((y, i) => { g.fillStyle = i === 0 ? NAVY : '#E6E3DC'; g.fillRect(24, y, i === 0 ? 120 : 100, 14); });
-    text(g, 'Good morning.', 210, 130, `700 32px ${FONT.d}`);
-    // pipeline bar
-    [['#AEB9D0', 190], ['#8394B8', 150], ['#5A6E99', 120], ['#2E4270', 80], ['#2F7D4F', 70], ['#BBA9A1', 50]].reduce((x, [c, w]) => {
-      g.fillStyle = c; g.fillRect(x, 160, w - 4, 34); return x + w;
-    }, 210);
+    text(g, 'Overview', 210, 130, `700 32px ${FONT.d}`);
+    // four stat cards (a generic app dashboard)
+    [0, 1, 2, 3].forEach((i) => {
+      const x = 210 + i * 170;
+      box(g, x, 150, 156, 54, { fill: '#FFFFFF', stroke: '#D3CFC6' });
+      g.fillStyle = i === 0 ? ORANGE : INK; g.fillRect(x + 14, 166, 60, 12);
+      g.fillStyle = '#E6E3DC'; g.fillRect(x + 14, 186, 100, 6);
+    });
     // chart card + list card
     box(g, 210, 220, 400, 230, { fill: '#FFFFFF', stroke: '#D3CFC6' });
     g.strokeStyle = NAVY; g.lineWidth = 4; g.beginPath();
