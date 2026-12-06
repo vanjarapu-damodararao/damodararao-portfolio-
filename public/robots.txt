@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://damodara-rao-dev.netlify.app/sitemap.xml

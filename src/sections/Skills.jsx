@@ -1,29 +1,56 @@
-import SectionHeading from '../components/SectionHeading';
-import { skills } from '../data/skills';
+import { useState } from 'react';
+import { abilities, skills } from '../data/resume';
+import Title from '../components/Title';
 
-/*
-  SKILLS: one unified "specimen sheet" of the technologies I use.
-  Each cell is signed with a small piece of real syntax instead of a logo.
-  Edit src/data/skills.js
-*/
+/* A moving strip of every skill (with a pause button), the full list
+   by group, and what I can do, taken from the job duties. */
+const all = skills.flatMap(([, list]) => list);
+const half = Math.ceil(all.length / 2);
+const rows = [all.slice(0, half), all.slice(half)];
+const startPaused = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 export default function Skills() {
+  const [paused, setPaused] = useState(startPaused);
   return (
-    <section className="block skills" id="skills" aria-labelledby="skills-h">
+    <section className="sec" id="skills" aria-labelledby="skills-h">
       <div className="wrap">
-        <SectionHeading index="05" label="Skills & technologies" id="skills-h" title="The tools behind" accent="the work.">
-          <p>The technologies I use to build websites and web applications.</p>
-        </SectionHeading>
+        <Title id="skills-h" num="02" label="Skills">Skills</Title>
+      </div>
 
-        <ul className="spec" data-reveal>
-          {skills.map((s, i) => (
-            <li className="spec-cell" key={s.name}>
-              <span className="spec-n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-              <code className="spec-token" aria-hidden="true">{s.token}</code>
-              <h3 className="spec-name">{s.name}</h3>
-              <p className="spec-use">{s.use}</p>
+      <div className={`marquee${paused ? ' is-paused' : ''}`} aria-hidden="true">
+        {rows.map((r, k) => (
+          <div className={`mq-row${k ? ' mq-rev' : ''}`} key={k}>
+            {[0, 1].map((c) => <div className="mq-track" key={c}>{r.map((s) => <span key={s}>{s}</span>)}</div>)}
+          </div>
+        ))}
+      </div>
+
+      <div className="wrap">
+        <div className="mq-ctrl">
+          <button type="button" className="chip-btn" aria-pressed={paused} onClick={() => setPaused((p) => !p)}>
+            <span aria-hidden="true">{paused ? '▶' : '❚❚'}</span>{paused ? 'Play the strip' : 'Pause the strip'}
+          </button>
+        </div>
+
+        <dl className="s-groups">
+          {skills.map(([g, list]) => (
+            <div key={g}>
+              <dt>{g}</dt>
+              <dd>{list.map((s) => <span key={s}>{s}</span>)}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <h3 className="s-can-h">What I can do</h3>
+        <ol className="s-can">
+          {abilities.map(([t, d], i) => (
+            <li key={t}>
+              <span className="s-n">{String(i + 1).padStart(2, '0')}</span>
+              <h4>{t}</h4>
+              <p>{d}</p>
             </li>
           ))}
-        </ul>
+        </ol>
       </div>
     </section>
   );

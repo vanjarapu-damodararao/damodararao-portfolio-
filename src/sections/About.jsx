@@ -1,70 +1,20 @@
-import SectionHeading from '../components/SectionHeading';
-import { PhTag } from '../components/Placeholder';
-import { site } from '../data/site';
-
-/*
-  ABOUT: editorial two-column spread.
-  To add your photo: put it in /public/images/portrait.jpg and set
-  PORTRAIT below to '/images/portrait.jpg'.
-*/
-const PORTRAIT = '/images/portrait.jpg';
-
-const facets = [
-  {
-    title: 'Background', sub: 'what I do now',
-    text: '2+ years building web applications with React and PHP (Laravel): REST APIs, ERP/CRM systems and client websites. Currently a Web Developer at The Go-To Guy!, previously a Software Developer at Bigapple Lifestyle.',
-  },
-  {
-    title: 'Approach', sub: 'how I build',
-    text: 'Semantic structure first, then a careful visual layer, then behaviour. Every layer stays clean so the site is easy to grow and maintain.',
-  },
-  {
-    title: 'Creative technology', sub: "what I'm exploring",
-    text: 'I explore GSAP, Three.js and React Three Fiber: the tools behind the interactive application stack at the top of this page.',
-  },
-  {
-    title: 'Built for visitors', sub: "who it's for",
-    text: 'Readable type, clear navigation and fast loading come before effects. Creativity should never cost the visitor their time.',
-  },
-];
+import { jobs, person } from '../data/resume';
+import Title from '../components/Title';
 
 export default function About() {
+  const [now, before] = jobs;
   return (
-    <section className="block" id="about" aria-labelledby="about-h">
+    <section className="sec" id="about" aria-labelledby="about-h">
       <div className="wrap">
-        <SectionHeading index="02" label="About" id="about-h" title="Beyond code." accent="Beyond design." />
-
-        <div className="about-grid">
-          <figure className="portrait" data-reveal>
-            <span className="tape" aria-hidden="true" />
-            <span className="tape r" aria-hidden="true" />
-            {PORTRAIT ? (
-              <div className="photo">
-                <img src={PORTRAIT} alt={`Portrait of ${site.name}`} loading="lazy" width="413" height="531" />
-                <span className="mark tl" aria-hidden="true" /><span className="mark br" aria-hidden="true" />
-              </div>
-            ) : (
-              <div className="ph">Portrait photo<br /><PhTag /></div>
-            )}
-            <figcaption>{site.name}, {site.location}</figcaption>
+        <Title id="about-h" num="01" label="About" outline>Hello</Title>
+        <div className="about">
+          <figure className="a-photo">
+            <img src={person.photo.src} width={person.photo.width} height={person.photo.height} alt="" loading="lazy" />
+            <figcaption>{person.name}<span>{person.role}</span></figcaption>
           </figure>
-
-          <div className="about-copy">
-            <p className="lede" data-reveal>
-              I'm {site.name}, a Creative Web Developer passionate about building modern digital experiences through{' '}
-              <em>thoughtful design</em>, clean development and interactive technologies.
-            </p>
-            <blockquote className="pull" data-reveal>
-              “Structure first. Detail always. A website should feel as considered as it looks.”
-            </blockquote>
-            <div className="facets">
-              {facets.map((f) => (
-                <div className="facet" key={f.title} data-reveal>
-                  <h3>{f.title} <small>/ {f.sub}</small></h3>
-                  <p>{f.text} {f.placeholder && <PhTag>{f.placeholder}</PhTag>}</p>
-                </div>
-              ))}
-            </div>
+          <div className="a-text">
+            <p className="a-lead">I’m a web developer with <em>3 years</em> of building client websites and business applications with React, PHP (Laravel) and WordPress.</p>
+            <p>Right now I’m a {now.title} at {now.company}, a {now.about.toLowerCase()}, where I build and maintain client websites from development through deployment. Before that I was a {before.title} at {before.company.replace(' Pvt. Ltd.', '')}, building web applications in React and Laravel.</p>
           </div>
         </div>
       </div>

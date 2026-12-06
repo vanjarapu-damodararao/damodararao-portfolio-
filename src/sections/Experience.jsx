@@ -1,54 +1,45 @@
-import { useLayoutEffect, useRef } from 'react';
-import { gsap } from '../lib/gsap';
-import SectionHeading from '../components/SectionHeading';
-import { PhTag } from '../components/Placeholder';
-import { experience } from '../data/experience';
-import useReducedMotion from '../hooks/useReducedMotion';
+import { useEffect, useRef } from 'react';
+import { jobs } from '../data/resume';
+import Title from '../components/Title';
 
-const typeLabel = { work: 'Work', project: 'Project', learning: 'Learning' };
+/* Going back in time: a big year, then what started that year.
+   Each year fills in from outline to solid as it reaches the middle of the screen. */
+const [gtg, big] = jobs;
+const years = [
+  ['2025', [gtg]],
+  ['2023', [big]],
+];
 
-/*
-  JOURNEY: a timeline whose line draws as you scroll.
-  Entries: src/data/experience.js
-*/
 export default function Experience() {
-  const ref = useRef(null);
-  const reduced = useReducedMotion();
-
-  useLayoutEffect(() => {
-    if (reduced) return;
-    const ctx = gsap.context(() => {
-      gsap.fromTo('.tl-line', { scaleY: 0 }, {
-        scaleY: 1, ease: 'none',
-        scrollTrigger: { trigger: '.timeline', start: 'top 70%', end: 'bottom 60%', scrub: true },
-      });
-      gsap.utils.toArray('.tl-item').forEach((el) =>
-        gsap.from(el, { x: -24, opacity: 0, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 85%', once: true } })
-      );
-    }, ref);
-    return () => ctx.revert();
-  }, [reduced]);
+  const list = useRef(null);
+  useEffect(() => {
+    const els = list.current.querySelectorAll('.y-block');
+    const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && e.target.classList.add('is-in')), { rootMargin: '0px 0px -45% 0px' });
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
 
   return (
-    <section className="block journey" id="journey" ref={ref} aria-labelledby="journey-h">
+    <section className="sec" id="experience" aria-labelledby="exp-h">
       <div className="wrap">
-        <SectionHeading index="06" label="Experience" id="journey-h" title="My development" accent="journey." />
-        <div className="timeline">
-          <span className="tl-line" aria-hidden="true" />
-          <ol>
-          {experience.map((e, i) => (
-            <li className={`tl-item tl-${e.type}`} key={i}>
-              <span className="tl-dot" aria-hidden="true" />
-              <p className="tl-period">{e.period}</p>
-              <div className="tl-body">
-                <h3>{e.title}</h3>
-                <p className="tl-org">{e.org} · <span>{typeLabel[e.type]}</span> {e.placeholder && <PhTag />}</p>
-                <p>{e.description}</p>
+        <Title id="exp-h" num="03" label="Experience, going back in time">Experience</Title>
+        <ol className="years" ref={list}>
+          {years.map(([y, items]) => (
+            <li className="y-block" key={y}>
+              <p className="y-num" aria-label={`From ${y}`}><span aria-hidden="true">{y}</span></p>
+              <div className="y-items">
+                {items.map((job) => (
+                  <article className="y-item" key={job.id}>
+                    <p className="y-when">{job.from} to {job.to}</p>
+                    <h3>{job.title}<span>{job.company}</span></h3>
+                    <p className="y-about">{job.about}</p>
+                    <ul>{job.duties.map((d) => <li key={d}>{d}</li>)}</ul>
+                  </article>
+                ))}
               </div>
             </li>
           ))}
-          </ol>
-        </div>
+        </ol>
       </div>
     </section>
   );

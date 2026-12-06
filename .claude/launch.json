@@ -36,6 +36,21 @@
         "--strictPort"
       ],
       "port": 5181
+    },
+    {
+      "name": "proofline",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "../../proofline",
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5190",
+        "--strictPort"
+      ],
+      "port": 5190
     }
   ]
 }

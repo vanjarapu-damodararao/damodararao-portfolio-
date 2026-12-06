@@ -1,6 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- Favicon placeholder: an ink square with a survey-orange slab. Replace freely. -->
-  <rect width="64" height="64" rx="10" fill="#16181D"/>
-  <path d="M32 14 52 24 32 34 12 24Z" fill="#ECE7DC"/>
-  <path d="M32 30 52 40 32 50 12 40Z" fill="#FF4F1A"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" fill="#FFC32B"/><g fill="none" stroke-width="4"><path d="M0 8C16 8 16 22 32 22" stroke="#34113F"/><path d="M0 16C16 16 16 8 32 8" stroke="#C01F2E"/><path d="M0 24C16 24 16 15 32 15" stroke="#2B35A8"/></g></svg>

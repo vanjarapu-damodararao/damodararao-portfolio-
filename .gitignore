@@ -3,3 +3,9 @@ dist
 .DS_Store
 *.log
 .netlify
+.env.local
+
+# secrets
+.env
+.env.*
+!.env.example
