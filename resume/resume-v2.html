@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Vanjarapu_DamodaraRao_Resume</title>
+<meta name="author" content="Vanjarapu Damodararao">
+<!--
+  Same layout as the Google Docs resume (Calibri, navy headings, US Letter).
+  Changes: new summary, Python and AWS S3 removed, LeadPilot and Proofline added.
+  Print to PDF: node resume/print.mjs (see README) or Ctrl+P > Save as PDF, margins "None".
+-->
+<style>
+@page { size: Letter; margin: 0.34in 0 0.3in; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { width: 8.5in; padding: 0 0.5in; font: 9.6pt/1.2 Calibri, Carlito, 'Segoe UI', sans-serif; color: #000; }
+a { color: #1155CC; text-decoration: underline; }
+
+header { text-align: center; }
+h1 { font-size: 18pt; line-height: 1.1; font-weight: 700; letter-spacing: 0.02em; color: #1F3864; }
+.role { margin-top: 1.5pt; font-size: 10.5pt; color: #404040; }
+.contact { margin-top: 1pt; font-size: 9.2pt; }
+.contact span { margin: 0 5pt; color: #404040; }
+
+h2 { margin: 5.5pt 0 2.5pt; padding-bottom: 0.8pt; border-bottom: 1.2pt solid #2F5496; font-size: 11pt; font-weight: 700; color: #1F3864; letter-spacing: 0.01em; break-after: avoid; }
+p { margin: 0; }
+.skills p { margin-top: 0.3pt; }
+
+h3 { break-after: avoid; margin-top: 3.5pt; font-size: 10pt; font-weight: 700; }
+h3 .when, .p-sub { font-weight: 400; font-size: 9.2pt; color: #595959; }
+.p-sub::before { content: '\2014'; margin: 0 4pt; color: #595959; }
+.desc { font-style: italic; font-size: 9.2pt; color: #595959; }
+ul { margin: 0.5pt 0 0 15pt; break-inside: avoid; }
+.desc, ul { break-before: avoid; }
+li { margin-top: 0.4pt; padding-left: 2pt; }
+li b { font-weight: 700; }
+li a { font-size: 9pt; }
+.sep { margin: 0 4pt; color: #595959; }
+
+.edu p { margin-top: 2pt; }
+.edu p span { color: #595959; font-style: italic; font-size: 9.2pt; }
+.edu p .when, .edu p .sep { font-style: normal; }
+.strengths span { margin: 0 5pt; }
+</style>
+</head>
+<body>
+<header>
+  <h1>VANJARAPU DAMODARARAO</h1>
+  <p class="role">Web Developer <span style="margin:0 4pt">|</span> React, PHP &amp; WordPress</p>
+  <p class="contact">+91 7729051654<span>|</span><a href="mailto:dhamuvanjarapu2002@gmail.com">dhamuvanjarapu2002@gmail.com</a><span>|</span><b>Portfolio:</b> <a href="https://damodara-rao-dev.netlify.app">damodara-rao-dev.netlify.app</a></p>
+  <p class="contact"><a href="https://www.linkedin.com/in/damodararao-vanjarapu">linkedin.com/in/damodararao-vanjarapu</a><span>|</span><a href="https://github.com/vanjarapu-damodararao">github.com/vanjarapu-damodararao</a></p>
+</header>
+
+<h2>PROFESSIONAL SUMMARY</h2>
+<p>Web developer with 3 years of experience building client websites and business applications with React, PHP (Laravel) and WordPress. At The Go-To Guy! I take client sites from development to deployment; at Bigapple Lifestyle I built web applications, REST APIs and role-based user management. Recently built and deployed two full-stack products, LeadPilot and Proofline, with React, Supabase and PostgreSQL.</p>
+
+<h2>TECHNICAL SKILLS</h2>
+<div class="skills">
+  <p><b>Programming Languages:</b> PHP, JavaScript, SQL</p>
+  <p><b>Frameworks &amp; Libraries:</b> React, Laravel, jQuery, Bootstrap</p>
+  <p><b>CMS &amp; No-Code:</b> WordPress (including plugin development), Webflow</p>
+  <p><b>Databases:</b> MySQL, MSSQL, MongoDB, PostgreSQL, Supabase</p>
+  <p><b>Web Technologies:</b> HTML5, CSS3, React, AJAX, JSON, REST APIs</p>
+  <p><b>Tools &amp; Platforms:</b> Git, GitHub, Postman, Netlify</p>
+</div>
+
+<h2>EXPERIENCE</h2>
+<h3>Web Developer — The Go-To Guy!<span class="when">06/2025 – Present</span></h3>
+<p class="desc">Creative digital agency specializing in brand building and digital solutions</p>
+<ul>
+  <li>Develop and maintain client-facing websites using React, PHP, Laravel, WordPress, and Webflow, delivering clean and scalable UI aligned with client goals.</li>
+  <li>Resolve technical and SEO-related issues and support end-to-end website delivery from development through deployment.</li>
+  <li>Collaborate with designers and stakeholders to translate brand requirements into responsive, production-ready web experiences.</li>
+</ul>
+<h3>Software Developer — Bigapple Lifestyle Pvt. Ltd.<span class="when">12/2023 – 06/2025</span></h3>
+<p class="desc">Product-based company building web applications and internal platforms</p>
+<ul>
+  <li>Built and maintained web applications using React and Laravel (PHP), developing backend functionality and REST APIs.</li>
+  <li>Implemented role-based user management systems and improved overall application performance and reliability.</li>
+  <li>Collaborated with cross-functional teams to design, test (Postman), and deliver features across the full stack.</li>
+</ul>
+
+<h2>PROJECTS</h2>
+<h3>LeadPilot<span class="p-sub">CRM and WordPress Lead Capture</span></h3>
+<ul>
+  <li>Built a React pipeline for WordPress form enquiries with status, owner, notes, follow-ups and live updates.</li>
+  <li>Wrote a PHP plugin for Contact Form 7, WPForms, Elementor and Gravity Forms that sends each lead before WordPress sends its own email, so leads are not lost when site mail fails.</li>
+  <li>Designed a 9-table PostgreSQL schema with row-level security and triggers that log status changes.</li>
+  <li><b>Tech Stack:</b> React, Supabase, PostgreSQL, PHP, WordPress.<span class="sep">|</span><b>Live:</b> <a href="https://leadpilot-app-3648.netlify.app">leadpilot-app-3648.netlify.app</a></li>
+</ul>
+<h3>Proofline<span class="p-sub">Client Portal for Design Studios</span></h3>
+<ul>
+  <li>Built a dashboard showing whether the studio or the client must act next on each task, design and invoice.</li>
+  <li>Added live design review with pinned comments, sign-off and versions; row-level security limits clients to their own projects.</li>
+  <li><b>Tech Stack:</b> React, Supabase Auth, PostgreSQL, Storage, Realtime.<span class="sep">|</span><b>Live:</b> <a href="https://proofline-studio-14104.netlify.app">proofline-studio-14104.netlify.app</a></li>
+</ul>
+<h3>Actracker<span class="p-sub">Time-Tracking Application</span></h3>
+<ul>
+  <li>Desktop and web time-tracking app that monitors app/browser usage and input, captures periodic screenshots and short recordings, with authentication, dashboards and email invitations.</li>
+  <li><b>Tech Stack:</b> Node.js, Electron.js, Express.js, MongoDB, HTML, CSS, JavaScript.<span class="sep">|</span><b>Live:</b> <a href="https://actracker.onrender.com/">actracker.onrender.com</a></li>
+</ul>
+<h3>DR.ERP<span class="p-sub">SaaS ERP Platform</span></h3>
+<ul>
+  <li>SaaS ERP with CRM, HRMS and Administration modules for users, roles, workflows, access control, transactions, reports and notifications.</li>
+  <li><b>Tech Stack:</b> React, Laravel (PHP), JavaScript, AJAX, REST APIs, MSSQL, jQuery, Git, GitHub, Postman.</li>
+</ul>
+<h3>User Management System<span class="p-sub">Role-Based Access Control</span></h3>
+<ul>
+  <li>Laravel user management system built with REST APIs, role-based access control and a decoupled frontend/backend.</li>
+  <li><b>Tech Stack:</b> Laravel (PHP), JavaScript, AJAX, MySQL, Postman.<span class="sep">|</span><b>Code:</b> <a href="https://github.com/vanjarapu-damodararao/User-Management-System-forntend">github.com/vanjarapu-damodararao</a></li>
+</ul>
+
+<div class="edu">
+<h2>EDUCATION</h2>
+<p><b>Master of Computer Applications (MCA)</b>, <span>Sri Sai Siddhartha College, Gajapathi Nagaram</span><span class="sep">|</span><span class="when">2025 – Present</span></p>
+<p><b>Bachelor of Science (B.Sc.)</b>, <span>R.K. Degree College, Vizianagaram</span><span class="sep">|</span><span class="when">2019 – 2023</span></p>
+</div>
+
+<h2>STRENGTHS</h2>
+<p class="strengths">Team Player<span>•</span>Adaptability<span>•</span>Communication<span>•</span>Creativity</p>
+</body>
+</html>

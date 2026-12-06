@@ -1,5 +1,6 @@
 import { jobs, person } from '../data/resume';
 import Title from '../components/Title';
+import Pill, { Down } from '../components/Pill';
 
 export default function About() {
   const [now, before] = jobs;
@@ -15,6 +16,10 @@ export default function About() {
           <div className="a-text">
             <p className="a-lead">I’m a web developer with <em>3 years</em> of building client websites and business applications with React, PHP (Laravel) and WordPress.</p>
             <p>Right now I’m a {now.title} at {now.company}, a {now.about.toLowerCase()}, where I build and maintain client websites from development through deployment. Before that I was a {before.title} at {before.company.replace(' Pvt. Ltd.', '')}, building web applications in React and Laravel.</p>
+            <div className="a-cta">
+              <Pill href={person.resume} download icon={<Down />}>Download resume</Pill>
+              <span>PDF, 1 page</span>
+            </div>
           </div>
         </div>
       </div>

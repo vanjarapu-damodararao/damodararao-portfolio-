@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { person } from '../data/resume';
 import Title from '../components/Title';
-import Pill, { Arrow } from '../components/Pill';
+import Pill, { Arrow, Down } from '../components/Pill';
 
 /* The form posts to my CRM's public endpoint (the workspace key can only
    create a lead). Keys live in .env (VITE_LP_*). */
@@ -62,6 +62,7 @@ export default function Contact() {
     ['Email', person.email, `mailto:${person.email}`],
     ['Phone', person.phone, `tel:${person.phone.replace(/\s/g, '')}`],
     ...person.links.map((s) => [s.label, s.url.replace(/^https:\/\/(www\.)?/, ''), s.url]),
+    ['Resume', 'Download PDF', person.resume],
   ];
 
   return (
@@ -74,8 +75,8 @@ export default function Contact() {
             <ul className="c-links">
               {direct.map(([l, t, href]) => (
                 <li key={l}>
-                  <a href={href} {...(href.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {})}>
-                    <span className="c-l">{l}</span><span className="c-t">{t}</span><span className="c-a"><Arrow /></span>
+                  <a href={href} {...(href.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {})} {...(href === person.resume ? { download: true } : {})}>
+                    <span className="c-l">{l}</span><span className="c-t">{t}</span><span className="c-a">{href === person.resume ? <Down /> : <Arrow />}</span>
                   </a>
                 </li>
               ))}

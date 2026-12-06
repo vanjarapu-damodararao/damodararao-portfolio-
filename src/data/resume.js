@@ -9,6 +9,7 @@ export const person = {
   lede: '3 years building client websites and business applications with React, PHP (Laravel) and WordPress.',
   email: 'dhamuvanjarapu2002@gmail.com',
   phone: '+91 7729051654',
+  resume: '/Vanjarapu_DamodaraRao_Resume.pdf',
   photo: { src: '/images/portrait-suit-cut.webp', width: 900, height: 1125 },
   links: [
     { label: 'LinkedIn', url: 'https://www.linkedin.com/in/damodararao-vanjarapu' },
